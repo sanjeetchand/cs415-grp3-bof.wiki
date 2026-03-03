@@ -1,0 +1,305 @@
+# 🧱 Design Patterns, Project Structure & Error Handling
+
+> Bank of Fiji Online Banking System — CS415 Advanced Software Engineering
+> Group 3 | Semester 1, 2026 | University of the South Pacific
+
+---
+
+## Overview
+
+This page documents the **design decisions, folder structure, design patterns, and error handling strategy** used in the BoF system. It serves as a reference for the whole team during development and can be updated as the project evolves.
+
+---
+
+## 📁 Project Folder Structure
+
+The project has **two completely separate codebases** — backend and frontend — inside a single repository. This reflects the client-server architecture required by the assignment.
+
+```
+cs415-grp3-bof/
+├── backend/
+│   ├── controllers/        ← Route handlers (thin layer, no business logic)
+│   ├── services/           ← All business logic lives here
+│   ├── models/             ← Database tables / ORM model definitions
+│   ├── middleware/         ← Auth, error handler, rate limiter, logger
+│   ├── routes/             ← URL routing definitions
+│   ├── utils/              ← Helpers: token gen, OTP, PDF, AppError class
+│   ├── config/             ← DB config, environment variables
+│   ├── app.js              ← Express app setup + middleware registration
+│   └── server.js           ← Entry point, process error handlers
+│
+├── frontend/
+│   ├── pages/              ← Login, Dashboard, Transfer, Statements, Loans
+│   ├── components/         ← Reusable UI elements (navbar, modals, cards)
+│   ├── services/           ← API call functions (axios wrappers)
+│   ├── utils/              ← Token storage, date/currency formatters
+│   └── index.html / main.js
+│
+├── .env                    ← Environment variables (NEVER commit to GitHub)
+├── .env.example            ← Template showing required variables
+├── .gitignore
+└── README.md               ← Setup + run instructions for demo
+```
+
+> **Key constraint:** The frontend has zero direct database access. Every interaction goes through the REST API. This ensures the frontend can be swapped out (e.g., replaced by a mobile app in Assignment 2) without touching any backend code.
+
+---
+
+## 🎨 Design Patterns in Use
+
+The following patterns are applied across the BoF system. These are standard GoF (Gang of Four) and architectural patterns — understanding them is also directly relevant to the CS415 Short Test.
+
+### 1. Layered Architecture (MVC variant)
+
+The most important structural pattern. Every HTTP request flows through exactly three layers:
+
+```
+Request → Controller → Service → Model (DB) → Response
+```
+
+- **Controllers** handle HTTP — they parse the request and return JSON. Nothing else.
+- **Services** contain business rules — they don't know about HTTP or JSON.
+- **Models** represent database tables — they don't contain business logic.
+
+This separation means each layer can be tested and changed independently.
+
+---
+
+### 2. Repository Pattern
+
+The ORM (Sequelize / Prisma / SQLAlchemy) acts as a repository — a clean interface to the database. The service layer asks *what* it needs ("give me the user with this email") without knowing *how* it's stored. This means swapping from SQLite (dev) to PostgreSQL (production) requires zero changes to service code.
+
+---
+
+### 3. Singleton Pattern
+
+The database connection and the application logger are singletons — one instance is created once at startup and shared across the entire application. Creating multiple DB connections would waste resources and cause inconsistent state.
+
+```javascript
+// config/db.js — created once, imported everywhere
+const sequelize = new Sequelize(process.env.DB_URL);
+module.exports = sequelize;
+```
+
+> Note: The Singleton pattern was asked in the 2024 CS415 Short Test (Question 13). Key advantage: controlled access to a shared resource. Key disadvantage: harder to test in isolation.
+
+---
+
+### 4. Strategy Pattern
+
+Used in `NotificationService`. The *strategy* for sending notifications changes depending on the environment:
+
+- **Development strategy:** Log the OTP/SMS message to the console (no real SMS sent)
+- **Production strategy:** Call the Twilio API to send a real SMS
+
+The service doesn't change — only the strategy swapped in via configuration. This is clean, testable, and avoids polluting dev environments with real messages.
+
+---
+
+### 5. Observer Pattern
+
+When a transaction completes successfully, it triggers side effects — an SMS notification to the customer, an audit log entry, and a scheduled payment update (if applicable). The `TransferService` doesn't directly call all of these. Instead, it emits a `transaction.completed` event, and the `NotificationService` and `AuditService` observe and react independently. This keeps concerns separated.
+
+---
+
+### 6. Factory Pattern
+
+Used when creating bank accounts. The type of account requested (Simple Access vs. Savings) determines which account object is built — each with different rules (maintenance fee vs. interest rate). An `AccountFactory` decides which to create based on the `account_type` field, rather than scattering `if/else` logic throughout the codebase.
+
+---
+
+### 7. Middleware Chain (Chain of Responsibility)
+
+Every incoming API request passes through a chain of middleware before reaching the controller:
+
+```
+Request → Logger → Rate Limiter → JWT Auth → Controller → Error Handler
+```
+
+Each middleware either passes the request forward or short-circuits it with an error response. This is Express's built-in pattern and maps directly to the Chain of Responsibility GoF pattern.
+
+---
+
+## 🛡️ Error Handling Strategy
+
+### The Golden Rule
+
+> **Never let raw errors reach the user. Every error has two audiences — the user (friendly message) and the developer (full detail).**
+
+---
+
+### AppError — Custom Error Class
+
+All intentional errors in the system are thrown as `AppError` instances. This gives every error a user-facing message, an HTTP status code, and a machine-readable code.
+
+```javascript
+// utils/AppError.js
+class AppError extends Error {
+  constructor(userMessage, statusCode, code) {
+    super(userMessage);
+    this.userMessage = userMessage;   // shown to the user
+    this.statusCode = statusCode;     // HTTP response code
+    this.code = code;                 // machine-readable identifier
+  }
+}
+
+module.exports = AppError;
+
+// Usage examples in services:
+throw new AppError("Invalid email or password.", 401, "AUTH_FAILED");
+throw new AppError("Insufficient funds.", 400, "INSUFFICIENT_FUNDS");
+throw new AppError("Account not found.", 404, "ACCOUNT_NOT_FOUND");
+throw new AppError("OTP has expired. Please request a new one.", 400, "OTP_EXPIRED");
+```
+
+---
+
+### Global Error Handler Middleware
+
+One central error handler is registered in `app.js`. All errors — whether thrown intentionally with `AppError` or unexpected crashes — bubble up here.
+
+```javascript
+// middleware/errorHandler.js
+const errorHandler = (err, req, res, next) => {
+
+  // 1. Full detail logged server-side for developers
+  console.error({
+    timestamp: new Date().toISOString(),
+    method: req.method,
+    path: req.path,
+    userId: req.user?.id || 'unauthenticated',
+    error: err.message,
+    stack: err.stack         // NEVER sent to client
+  });
+
+  // 2. Friendly, safe response sent to user
+  const statusCode = err.statusCode || 500;
+  res.status(statusCode).json({
+    success: false,
+    message: err.userMessage || "Something went wrong. Please try again.",
+    code: err.code || "INTERNAL_ERROR"
+    // stack trace is deliberately excluded from response
+  });
+};
+
+module.exports = errorHandler;
+```
+
+Registration in `app.js` — must be the **last** middleware:
+
+```javascript
+// app.js
+const errorHandler = require('./middleware/errorHandler');
+// ... all routes registered above ...
+app.use(errorHandler);
+```
+
+---
+
+### Unhandled Exceptions & Promise Rejections
+
+Added to `server.js` — catches anything that slips through:
+
+```javascript
+// server.js
+process.on('uncaughtException', (err) => {
+  console.error('UNCAUGHT EXCEPTION — shutting down:', err);
+  process.exit(1);  // crash loudly so the team notices immediately
+});
+
+process.on('unhandledRejection', (reason) => {
+  console.error('UNHANDLED PROMISE REJECTION:', reason);
+  process.exit(1);
+});
+```
+
+---
+
+### Atomic Database Transactions (Resilience for Money)
+
+Money transfers must **never partially complete**. If the debit succeeds but the credit fails, both operations must be rolled back. This is handled with database transactions:
+
+```javascript
+// services/TransferService.js
+const transfer = async (fromId, toId, amount) => {
+  const t = await sequelize.transaction();
+  try {
+    await Account.decrement('balance', { by: amount, where: { id: fromId }, transaction: t });
+    await Account.increment('balance', { by: amount, where: { id: toId }, transaction: t });
+    await Transaction.create({ fromId, toId, amount, type: 'TRANSFER' }, { transaction: t });
+    await t.commit();
+  } catch (err) {
+    await t.rollback();
+    throw new AppError("Transfer failed. No funds have been moved.", 500, "TRANSFER_FAILED");
+  }
+};
+```
+
+---
+
+### Consistent API Response Format
+
+Every single API response — success or failure — follows the same JSON shape. The frontend always knows what to expect:
+
+```json
+// Success response
+{
+  "success": true,
+  "data": { "transactionId": "txn_abc123", "newBalance": 1250.00 },
+  "message": "Transfer of $250.00 completed successfully."
+}
+
+// Failure response
+{
+  "success": false,
+  "message": "Insufficient funds.",
+  "code": "INSUFFICIENT_FUNDS"
+}
+```
+
+---
+
+### Frontend Error Handling
+
+The frontend catches all API errors and shows friendly UI messages — never raw console errors or blank screens:
+
+```javascript
+// frontend/services/api.js
+try {
+  const res = await axios.post('/api/transfer', payload);
+  showToast("Transfer successful! ✅", "success");
+} catch (err) {
+  const msg = err.response?.data?.message || "Connection error. Please try again.";
+  showToast(msg, "error");   // user-facing toast notification
+  console.error(err);        // still logged for developer debugging
+}
+```
+
+---
+
+## 📋 Error Handling Summary
+
+| Concern | Solution |
+|---|---|
+| Unhandled exceptions | `process.on('uncaughtException')` in `server.js` |
+| Unhandled promise rejections | `process.on('unhandledRejection')` in `server.js` |
+| Business logic errors | `throw new AppError(userMessage, statusCode, code)` |
+| Central catch-all | Global `errorHandler` middleware in `app.js` |
+| Stack traces | Logged server-side only — never sent to client |
+| Money operations | Database transactions with automatic rollback |
+| Auth failures | Always `401` with `"Invalid credentials."` — never reveal which field |
+| Validation errors | `400` with specific field guidance (`"Amount must be > 0"`) |
+| Frontend crashes | `try/catch` on every API call, fallback UI toast message |
+| Developer logs | Timestamp, method, path, userId, error message, stack |
+
+---
+
+## 🔗 Related Wiki Pages
+
+- [Architecture](Architecture) — System layers, REST endpoints, tech stack
+- [Conflicting Requirements](Conflicting-Requirements) — Trade-off decisions
+- [Sprint Plan](Sprint-Plan) — Task assignments per sprint
+
+---
+
+*Last updated: March 2026 | Group 3*
