@@ -18,8 +18,8 @@ A conflicting requirement occurs when two or more requirements cannot both be fu
 
 | | Details |
 |-|---------|
-| **Requirement A** | US-03: OTP verification required before high-value transactions for security |
-| **Requirement B** | US-09/12: Customers want fast, frictionless transfers and bill payments |
+| **Requirement A** | [US-03](../issues/3): OTP verification required before high-value transactions for security |
+| **Requirement B** | [US-09](../issues/10)/[12](../issues/13): Customers want fast, frictionless transfers and bill payments |
 | **Conflict** | Requiring OTP on every single transaction adds friction and slows down small everyday payments (e.g., paying a $5 bill). However, skipping OTP entirely exposes customers to fraud. |
 | **Priority** | Security (Requirement A) takes precedence |
 | **Resolution** | OTP is only required for transactions **above $500**. Transactions at or below $500 proceed without OTP. The threshold is configurable by admin via system settings. |
@@ -32,13 +32,13 @@ A conflicting requirement occurs when two or more requirements cannot both be fu
 
 | | Details |
 |-|---------|
-| **Requirement A** | US-08: Savings accounts must earn the current RBF variable interest rate |
+| **Requirement A** | [US-08](../issues/9): Savings accounts must earn the current RBF variable interest rate |
 | **Requirement B** | System must maintain accurate financial records and audit trails |
 | **Conflict** | When the RBF rate changes, should the system recalculate interest already credited in past months? Retroactive recalculation is financially accurate but computationally complex and could confuse customers who have already seen their balance. |
 | **Priority** | Simplicity and customer transparency (Requirement B) takes precedence |
 | **Resolution** | The new rate applies **from the date of the change only** — not retroactively. Interest already credited remains unchanged. All rate changes are logged in an audit trail with timestamp and admin ID. |
 | **Trade-off** | Minor loss of strict financial precision in exchange for system simplicity, predictability, and customer trust. |
-| **Impact on** | US-08 |
+| **Impact on** | [US-08](../issues/9) |
 
 ---
 
@@ -50,7 +50,7 @@ A conflicting requirement occurs when two or more requirements cannot both be fu
 | **Requirement B** | CS415 Assignment: Documentation is required (user stories, architecture, backlog, standups) |
 | **Conflict** | Pure Agile discourages treating documentation as a separate phase. The assignment, however, explicitly requires written documentation as a deliverable. |
 | **Priority** | Both satisfied through a hybrid approach |
-| **Resolution** | Documentation is treated as **living documents** embedded in the development process, not a separate activity. GitHub Wiki is updated continuously as the project evolves (not written at the end). Inline code comments (Javadoc / JSDoc) serve as technical documentation. Postman collections document the API. |
+| **Resolution** | Documentation is treated as **living documents** embedded in the development process, not a separate activity. GitHub Wiki is updated continuously as the project evolves (not written at the end). Inline code comments serve as technical documentation. Postman collections document the API. |
 | **Trade-off** | Slightly more effort maintaining the Wiki during development, but avoids a large documentation sprint at the end and keeps it genuinely useful. |
 | **Impact on** | All epics — affects how the team operates throughout all 3 sprints |
 
@@ -60,13 +60,13 @@ A conflicting requirement occurs when two or more requirements cannot both be fu
 
 | | Details |
 |-|---------|
-| **Requirement A** | US-18: Bank must apply non-resident withholding tax on interest for customers without a TIN or with non-resident status |
-| **Requirement B** | US-19: Customer may later provide a TIN, at which point the correct (lower) rate should apply |
+| **Requirement A** | [US-18](../issues/19): Bank must apply non-resident withholding tax on interest for customers without a TIN or with non-resident status |
+| **Requirement B** | [US-19](../issues/20): Customer may later provide a TIN, at which point the correct (lower) rate should apply |
 | **Conflict** | If the system withholds tax upfront and a customer later provides a TIN, the already-withheld amounts create a reconciliation problem. Should the system reverse past withholding? Auto-adjust? This interacts with FRCS reporting requirements. |
 | **Priority** | FRCS compliance and system simplicity take precedence |
 | **Resolution** | The system applies the non-resident withholding rate by default. Once a customer provides a valid TIN, the **resident rate applies going forward only** — past withholding is not reversed automatically. The customer may claim a tax adjustment directly with FRCS using their statement. A note is recorded in the system flagging the rate change date. |
 | **Trade-off** | The customer bears the minor inconvenience of a manual FRCS adjustment for the period before TIN was provided. This is standard banking practice in Fiji. |
-| **Impact on** | US-18, US-19 |
+| **Impact on** | [US-18](../issues/19), [US-19](../issues/20) |
 
 ---
 
