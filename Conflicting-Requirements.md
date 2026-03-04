@@ -1,6 +1,5 @@
 # ⚖️ Conflicting Requirements & Trade-offs
 
-> The assignment requires identifying and documenting conflicting requirements.
 > This page records all conflicts found in the Bank of Fiji system and the trade-off decisions made.
 
 ---
