@@ -45,7 +45,7 @@ Bank of Fiji (BoF) is a new bank in Fiji seeking to compete with established ban
 
 ## Quick Links
 
-- 📋 [GitHub Projects Board](../../projects/4)
+- 📋 [GitHub Projects Board](../../../users/sanjeetchand/projects/4)
 - 🐛 [Issues](../../cs415-grp3-bof/issues)
 - 💻 [Repository](../../cs415-grp3-bof)
 
