@@ -24,8 +24,8 @@ Bank of Fiji (BoF) is a new bank in Fiji seeking to compete with established ban
 | Member | Role | Responsibilities |
 |--------|------|-----------------|
 | Sanjeet | Project Manager / Lead Dev| GitHub Projects board, Wiki, standup notes, coordination, submission |
-| Member B | Backend Dev 1 | Database design, auth APIs, account APIs, OTP/SMS, bill payment |
-| Member C | Backend Dev 2 | Transfer API, transaction history, statements, monthly jobs |
+| Shyna | Backend Dev 1 | Database design, auth APIs, account APIs, OTP/SMS, bill payment |
+| Nishal | Backend Dev 2 | Transfer API, transaction history, statements, monthly jobs |
 | Sultan | Frontend Dev | All frontend pages: login, dashboard, transfers, statements, loans |
 
 ---
