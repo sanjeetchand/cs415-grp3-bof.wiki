@@ -45,7 +45,7 @@
 
 
 ### Sprint 1 Definition of Done
-- [x] User can register a new account
+- [ ] User can register a new account
 - [ ] User can log in and receive a JWT token
 - [ ] User can log out and session is invalidated
 - [ ] Project repo structure is clean and documented
@@ -60,20 +60,18 @@
 
 > Client expects: At least 30% of the total system features working.
 
-| Task ID | Story | Task | Assignee | Priority | Points |
-|---------|-------|------|----------|----------|--------|
-| T-09 | US-05/06 | Backend: Account creation API + account type selection (Simple/Savings) | Member B | 🔴 Must Have | 3 |
-| T-10 | US-05 | Frontend: Dashboard showing balance, account type, account number | Member D | 🔴 Must Have | 3 |
-| T-11 | US-09 | Backend: Money transfer API with balance validation + atomic DB transaction | Member C | 🔴 Must Have | 5 |
-| T-12 | US-03 | Backend: OTP generation + SMS notification service (Twilio or mock) | Member B | 🔴 Must Have | 5 |
-| T-13 | US-10 | Backend: Transaction history API `GET /api/transactions` with filters | Member C | 🔴 Must Have | 3 |
-| T-14 | US-10 | Frontend: Transaction history page with date filter | Member D | 🔴 Must Have | 3 |
-| T-15 | US-09 | Frontend: Money transfer form + OTP verification screen | Member D | 🔴 Must Have | 5 |
-| T-16 | US-12 | Backend: Manual bill payment API `POST /api/transactions/bills/pay` | Member B | 🔴 Must Have | 3 |
-| T-17 | US-12 | Frontend: Bill payment form | Member D | 🔴 Must Have | 3 |
-| T-18 | — | Update Wiki: Sprint 2 backlog, standup notes, UAT test cases draft | Member A | 🔴 Must Have | 2 |
-
-**Sprint 2 Total: 35 points**
+| Task ID | Story | Task | Assignee | Priority |
+|---------|-------|------|----------|----------|
+| T-09 | US-05/06 | Backend: Account creation API + account type selection (Simple/Savings) | Member B | 🔴 Must Have |
+| T-10 | US-05 | Frontend: Dashboard showing balance, account type, account number | Member D | 🔴 Must Have |
+| T-11 | US-09 | Backend: Money transfer API with balance validation + atomic DB transaction | Member C | 🔴 Must Have |
+| T-12 | US-03 | Backend: OTP generation + SMS notification service (Twilio or mock) | Member B | 🔴 Must Have |
+| T-13 | US-10 | Backend: Transaction history API `GET /api/transactions` with filters | Member C | 🔴 Must Have |
+| T-14 | US-10 | Frontend: Transaction history page with date filter | Member D | 🔴 Must Have |
+| T-15 | US-09 | Frontend: Money transfer form + OTP verification screen | Member D | 🔴 Must Have |
+| T-16 | US-12 | Backend: Manual bill payment API `POST /api/transactions/bills/pay` | Member B | 🔴 Must Have |
+| T-17 | US-12 | Frontend: Bill payment form | Member D | 🔴 Must Have |
+| T-18 | — | Update Wiki: Sprint 2 backlog, standup notes, UAT test cases draft | Member A | 🔴 Must Have |
 
 ### Sprint 2 Definition of Done
 - [ ] Customers can view their account balance and details
@@ -92,20 +90,18 @@
 
 > Client expects: Full system working and demonstrable.
 
-| Task ID | Story | Task | Assignee | Priority | Points |
-|---------|-------|------|----------|----------|--------|
-| T-19 | US-14/15 | Backend: Statement generation API + PDF export (PDFKit/jsPDF) | Member C | 🔴 Must Have | 5 |
-| T-20 | US-14/15 | Frontend: Statement viewer page + Download PDF button | Member D | 🔴 Must Have | 3 |
-| T-21 | US-13 | Backend: Scheduled bill payment cron job | Member B | 🟠 Should Have | 8 |
-| T-22 | US-13 | Frontend: Schedule payment form + manage scheduled payments | Member D | 🟠 Should Have | 3 |
-| T-23 | US-07/08 | Backend: Monthly fee deduction + interest rate application jobs | Member C | 🟠 Should Have | 5 |
-| T-24 | US-16 | Frontend: Loan application form + Backend: save application API | Member D | 🟠 Should Have | 5 |
-| T-25 | US-18 | Backend: Year-end interest summary + FRCS reporting module | Member B | 🟠 Should Have | 8 |
-| T-26 | US-17/19 | Frontend: Loan products page + TIN update in profile | Member D | 🟢 Could Have | 3 |
-| T-27 | — | Integration testing, bug fixes, UAT run-through | All | 🔴 Must Have | 5 |
-| T-28 | — | Final Wiki update + submission packaging (`assign1_Grp3.zip`) | Member A | 🔴 Must Have | 2 |
-
-**Sprint 3 Total: 47 points**
+| Task ID | Story | Task | Assignee | Priority |
+|---------|-------|------|----------|----------|
+| T-19 | US-14/15 | Backend: Statement generation API + PDF export (PDFKit/jsPDF) | Member C | 🔴 Must Have |
+| T-20 | US-14/15 | Frontend: Statement viewer page + Download PDF button | Member D | 🔴 Must Have |
+| T-21 | US-13 | Backend: Scheduled bill payment cron job | Member B | 🟠 Should Have |
+| T-22 | US-13 | Frontend: Schedule payment form + manage scheduled payments | Member D | 🟠 Should Have |
+| T-23 | US-07/08 | Backend: Monthly fee deduction + interest rate application jobs | Member C | 🟠 Should Have |
+| T-24 | US-16 | Frontend: Loan application form + Backend: save application API | Member D | 🟠 Should Have |
+| T-25 | US-18 | Backend: Year-end interest summary + FRCS reporting module | Member B | 🟠 Should Have |
+| T-26 | US-17/19 | Frontend: Loan products page + TIN update in profile | Member D | 🟢 Could Have |
+| T-27 | — | Integration testing, bug fixes, UAT run-through | All | 🔴 Must Have |
+| T-28 | — | Final Wiki update + submission packaging (`assign1_Grp3.zip`) | Member A | 🔴 Must Have |
 
 ### Sprint 3 Definition of Done
 - [ ] Bank statements viewable and downloadable as PDF
@@ -129,18 +125,6 @@ These items are deferred to future assignments:
 | Real FRCS API integration | FRCS mocked in Assign 1 |
 | Admin dashboard UI | Backend admin endpoints sufficient for Assign 1 |
 | Loan approval workflow | Out of scope — BoF processes internally |
-
----
-
-## Velocity Tracking
-
-| Sprint | Planned Points | Completed Points | Velocity |
-|--------|---------------|-----------------|---------|
-| Sprint 1 | 20 | — | — |
-| Sprint 2 | 35 | — | — |
-| Sprint 3 | 47 | — | — |
-
-> Update this table at the end of each sprint retrospective.
 
 ---
 
