@@ -28,8 +28,6 @@ Bank of Fiji (BoF) is a new bank in Fiji seeking to compete with established ban
 | Member C | Backend Dev 2 | Transfer API, transaction history, statements, monthly jobs |
 | Member D | Frontend Dev | All frontend pages: login, dashboard, transfers, statements, loans |
 
-> **Note:** A 5th member may be joining the team. This page will be updated when confirmed.
-
 ---
 
 ## Wiki Pages
@@ -47,9 +45,9 @@ Bank of Fiji (BoF) is a new bank in Fiji seeking to compete with established ban
 
 ## Quick Links
 
-- 📋 [GitHub Projects Board](../../projects)
-- 🐛 [Issues](../../issues)
-- 💻 [Repository](../../)
+- 📋 [GitHub Projects Board](../../projects/4)
+- 🐛 [Issues](../../cs415-grp3-bof/issues)
+- 💻 [Repository](../../cs415-grp3-bof)
 
 ---
 
