@@ -88,11 +88,11 @@ A conflicting requirement occurs when two or more requirements cannot both be fu
 
 | # | Conflict | Resolution | Stories Affected |
 |---|---------|-----------|-----------------|
-| 1 | OTP security vs. usability | OTP only above $500 threshold | US-03, US-09, US-12 |
-| 2 | Variable interest rate vs. historical accuracy | New rate applies forward only | US-08 |
+| 1 | OTP security vs. usability | OTP only above $500 threshold | [US-03](../issues/3), [US-09](../issues/10), [US-12](../issues/13) |
+| 2 | Variable interest rate vs. historical accuracy | New rate applies forward only | [US-08](../issues/9) |
 | 3 | Agile docs vs. assignment docs requirement | Living documentation in GitHub Wiki | All |
-| 4 | Non-resident tax vs. TIN adjustment | Forward-only rate change, manual FRCS adjustment | US-18, US-19 |
-| 5 | Monthly fee vs. zero balance | Flag account, do not overdraw | US-07 |
+| 4 | Non-resident tax vs. TIN adjustment | Forward-only rate change, manual FRCS adjustment | [US-18](../issues/19), [US-19](../issues/20) |
+| 5 | Monthly fee vs. zero balance | Flag account, do not overdraw | [US-07](../issues/8) |
 
 ---
 
