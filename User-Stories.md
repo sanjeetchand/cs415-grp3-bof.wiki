@@ -14,27 +14,16 @@
 
 ---
 
-## Story Point Scale
-
-| Points | Complexity |
-|--------|-----------|
-| 1–2 | Trivial — simple CRUD, minor UI |
-| 3 | Small — straightforward feature with basic logic |
-| 5 | Medium — multiple components, some business logic |
-| 8 | Large — complex logic, multiple integrations |
-
----
-
 ## Epic 1 — Authentication & Security
 
 > Covers user registration, login, logout, and OTP verification for high-value transactions.
 
-| ID | User Story | Priority | Points | Sprint |
-|----|-----------|----------|--------|--------|
-| US-01 | As a customer, I want to register an account with my personal details so that I can access online banking services. | 🔴 Must Have | 3 | Sprint 1 |
-| US-02 | As a customer, I want to log in with my credentials so that I can securely access my account. | 🔴 Must Have | 3 | Sprint 1 |
-| US-03 | As a customer, I want to receive an OTP via SMS before high-value transactions so that my account is protected from unauthorized transfers. | 🔴 Must Have | 5 | Sprint 2 |
-| US-04 | As a customer, I want to log out of my session so that my account is secure when I am done. | 🔴 Must Have | 2 | Sprint 1 |
+| ID | User Story | Priority | Sprint |
+|----|-----------|----------|--------|
+| US-01 | As a customer, I want to register an account with my personal details so that I can access online banking services. | 🔴 Must Have | Sprint 1 |
+| US-02 | As a customer, I want to log in with my credentials so that I can securely access my account. | 🔴 Must Have | Sprint 1 |
+| US-03 | As a customer, I want to receive an OTP via SMS before high-value transactions so that my account is protected from unauthorized transfers. | 🔴 Must Have | Sprint 2 |
+| US-04 | As a customer, I want to log out of my session so that my account is secure when I am done. | 🔴 Must Have | Sprint 1 |
 
 ### Acceptance Criteria — Epic 1
 
@@ -67,12 +56,12 @@
 
 > Covers opening accounts, viewing balances, applying monthly fees, and calculating interest.
 
-| ID | User Story | Priority | Points | Sprint |
-|----|-----------|----------|--------|--------|
-| US-05 | As a customer, I want to view my account balance and account details so that I can track my finances. | 🔴 Must Have | 3 | Sprint 2 |
-| US-06 | As a customer, I want to open a Simple Access or Savings account so that I can choose the account type that suits my needs. | 🔴 Must Have | 3 | Sprint 2 |
-| US-07 | As a bank admin, I want the system to automatically charge $2.50/month to Simple Access accounts so that maintenance fees are collected without manual intervention. | 🟠 Should Have | 3 | Sprint 3 |
-| US-08 | As a bank admin, I want the system to apply the Reserve Bank of Fiji variable interest rate to Savings accounts so that interest is accurately calculated. | 🟠 Should Have | 5 | Sprint 3 |
+| ID | User Story | Priority | Sprint |
+|----|-----------|----------|--------|
+| US-05 | As a customer, I want to view my account balance and account details so that I can track my finances. | 🔴 Must Have | Sprint 2 |
+| US-06 | As a customer, I want to open a Simple Access or Savings account so that I can choose the account type that suits my needs. | 🔴 Must Have | Sprint 2 |
+| US-07 | As a bank admin, I want the system to automatically charge $2.50/month to Simple Access accounts so that maintenance fees are collected without manual intervention. | 🟠 Should Have | Sprint 3 |
+| US-08 | As a bank admin, I want the system to apply the Reserve Bank of Fiji variable interest rate to Savings accounts so that interest is accurately calculated. | 🟠 Should Have | Sprint 3 |
 
 ### Acceptance Criteria — Epic 2
 
@@ -105,13 +94,13 @@
 
 > Covers money transfers, bill payments (manual and scheduled), transaction history, and SMS notifications.
 
-| ID | User Story | Priority | Points | Sprint |
-|----|-----------|----------|--------|--------|
-| US-09 | As a customer, I want to transfer money to another account so that I can send funds easily. | 🔴 Must Have | 5 | Sprint 2 |
-| US-10 | As a customer, I want to view my transaction history so that I can track all past transactions. | 🔴 Must Have | 3 | Sprint 2 |
-| US-11 | As a customer, I want to receive an SMS notification when money is received so that I am aware of incoming funds. | 🔴 Must Have | 3 | Sprint 2 |
-| US-12 | As a customer, I want to pay bills manually so that I can settle utility and service payments. | 🔴 Must Have | 3 | Sprint 2 |
-| US-13 | As a customer, I want to schedule automatic bill payments so that recurring bills are paid on time without manual effort. | 🟠 Should Have | 8 | Sprint 3 |
+| ID | User Story | Priority | Sprint |
+|----|-----------|----------|--------|
+| US-09 | As a customer, I want to transfer money to another account so that I can send funds easily. | 🔴 Must Have | Sprint 2 |
+| US-10 | As a customer, I want to view my transaction history so that I can track all past transactions. | 🔴 Must Have | Sprint 2 |
+| US-11 | As a customer, I want to receive an SMS notification when money is received so that I am aware of incoming funds. | 🔴 Must Have | Sprint 2 |
+| US-12 | As a customer, I want to pay bills manually so that I can settle utility and service payments. | 🔴 Must Have | Sprint 2 |
+| US-13 | As a customer, I want to schedule automatic bill payments so that recurring bills are paid on time without manual effort. | 🟠 Should Have |  Sprint 3 |
 
 ### Acceptance Criteria — Epic 3
 
@@ -152,10 +141,10 @@
 
 > Customers can view and download their bank statement for any date range.
 
-| ID | User Story | Priority | Points | Sprint |
-|----|-----------|----------|--------|--------|
-| US-14 | As a customer, I want to view my bank statement online so that I can see a summary of my account activity. | 🔴 Must Have | 5 | Sprint 3 |
-| US-15 | As a customer, I want to download my bank statement as a PDF so that I have a copy for personal records. | 🔴 Must Have | 5 | Sprint 3 |
+| ID | User Story | Priority | Sprint |
+|----|-----------|----------|--------|
+| US-14 | As a customer, I want to view my bank statement online so that I can see a summary of my account activity. | 🔴 Must Have | Sprint 3 |
+| US-15 | As a customer, I want to download my bank statement as a PDF so that I have a copy for personal records. | 🔴 Must Have | Sprint 3 |
 
 ### Acceptance Criteria — Epic 4
 
@@ -177,10 +166,10 @@
 
 > Customers can browse loan products and submit applications online.
 
-| ID | User Story | Priority | Points | Sprint |
-|----|-----------|----------|--------|--------|
-| US-16 | As a customer, I want to apply for a bank loan online through an interactive form so that I can access credit without visiting a branch. | 🟠 Should Have | 5 | Sprint 3 |
-| US-17 | As a customer, I want to view available loan products and interest rates so that I can compare options before applying. | 🟢 Could Have | 3 | Sprint 3 |
+| ID | User Story | Priority | Sprint |
+|----|-----------|----------|--------|
+| US-16 | As a customer, I want to apply for a bank loan online through an interactive form so that I can access credit without visiting a branch. | 🟠 Should Have | Sprint 3 |
+| US-17 | As a customer, I want to view available loan products and interest rates so that I can compare options before applying. | 🟢 Could Have | Sprint 3 |
 
 ### Acceptance Criteria — Epic 5
 
@@ -201,10 +190,10 @@
 
 > Year-end tax reporting to Fiji Revenue & Customs Service, including TIN management and withholding tax.
 
-| ID | User Story | Priority | Points | Sprint |
-|----|-----------|----------|--------|--------|
-| US-18 | As a bank admin, I want the system to generate year-end interest summaries and send them to FRCS so that tax reporting obligations are met. | 🟠 Should Have | 8 | Sprint 3 |
-| US-19 | As a customer, I want to provide or update my TIN so that the correct tax rate is applied to my interest earnings. | 🟢 Could Have | 3 | Sprint 3 |
+| ID | User Story | Priority | Sprint |
+|----|-----------|----------|--------|
+| US-18 | As a bank admin, I want the system to generate year-end interest summaries and send them to FRCS so that tax reporting obligations are met. | 🟠 Should Have | Sprint 3 |
+| US-19 | As a customer, I want to provide or update my TIN so that the correct tax rate is applied to my interest earnings. | 🟢 Could Have |Sprint 3 |
 
 ### Acceptance Criteria — Epic 6
 
@@ -220,20 +209,6 @@
 - [ ] Updates `users.tin` and sets `is_resident = true`
 - [ ] Future interest uses resident rate after update
 - [ ] Confirmation message on success
-
----
-
-## Story Points Summary
-
-| Epic | Total Points | Must Have | Should Have | Could Have |
-|------|-------------|-----------|-------------|------------|
-| E1 — Auth & Security | 13 | 13 | 0 | 0 |
-| E2 — Account Management | 14 | 6 | 8 | 0 |
-| E3 — Transactions | 22 | 14 | 8 | 0 |
-| E4 — Statements | 10 | 10 | 0 | 0 |
-| E5 — Loans | 8 | 0 | 5 | 3 |
-| E6 — Tax / FRCS | 11 | 0 | 8 | 3 |
-| **Total** | **78** | **43** | **29** | **6** |
 
 ---
 
