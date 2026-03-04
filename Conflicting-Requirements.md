@@ -24,7 +24,7 @@ A conflicting requirement occurs when two or more requirements cannot both be fu
 | **Priority** | Security (Requirement A) takes precedence |
 | **Resolution** | OTP is only required for transactions **above $500**. Transactions at or below $500 proceed without OTP. The threshold is configurable by admin via system settings. |
 | **Trade-off** | Slightly reduced security for small transactions in exchange for significantly better usability for everyday payments. |
-| **Impact on** | [US-03](../issues/3), US-09, US-12 |
+| **Impact on** | [US-03](../issues/3), [US-09](../issues/10), [US-12](../issues/13) |
 
 ---
 
