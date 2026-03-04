@@ -32,16 +32,16 @@
 
 > Client expects: A working login page as the baseline deliverable.
 
-| Task ID | Story | Task | Assignee | Priority | Points |
-|---------|-------|------|----------|----------|--------|
-| T-01 | — | Set up GitHub repo, project structure, README, GitHub Projects board | Member A | 🔴 Must Have | 2 |
-| T-02 | US-01 | Design DB schema (users, accounts, transactions, otp_tokens tables) | Member B | 🔴 Must Have | 3 |
-| T-03 | US-01 | Backend: `POST /api/auth/register` endpoint | Member B | 🔴 Must Have | 3 |
-| T-04 | US-02 | Backend: `POST /api/auth/login` endpoint (JWT token issued) | Member C | 🔴 Must Have | 3 |
-| T-05 | US-04 | Backend: `POST /api/auth/logout` endpoint | Member C | 🔴 Must Have | 1 |
-| T-06 | US-01 | Frontend: Registration page (form + API call) | Member D | 🔴 Must Have | 3 |
-| T-07 | US-02/04 | Frontend: Login page + Logout button + JWT session handling | Member D | 🔴 Must Have | 3 |
-| T-08 | — | Create GitHub Wiki: Home, User Stories, initial backlog pages | Member A | 🔴 Must Have | 2 |
+| Task ID | Story | Task | Assignee | Priority |
+|---------|-------|------|----------|----------|
+| T-01 | — | Set up GitHub repo, project structure, README, GitHub Projects board | Sanjeet | 🔴 Must Have |
+| T-02 | US-01 | Design DB schema (users, accounts, transactions, otp_tokens tables) | Shyna & Sanjeet | 🔴 Must Have |
+| T-03 | US-01 | Backend: `POST /api/auth/register` endpoint | Shyna | 🔴 Must Have |
+| T-04 | US-02 | Backend: `POST /api/auth/login` endpoint (JWT token issued) | Nishal & Sanjeet| 🔴 Must Have |
+| T-05 | US-04 | Backend: `POST /api/auth/logout` endpoint | Nishal | 🔴 Must Have |
+| T-06 | US-01 | Frontend: Registration page (form + API call) | Sultan & Sanjeet | 🔴 Must Have |
+| T-07 | US-02/04 | Frontend: Login page + Logout button + JWT session handling | Sultan | 🔴 Must Have |
+| T-08 | — | Create GitHub Wiki: Home, User Stories, initial backlog pages | Sanjeet | 🔴 Must Have |
 
 **Sprint 1 Total: 20 points**
 
