@@ -1,27 +1,4 @@
-<html>
-<body>
-<!--StartFragment--><html><head></head><body><h1>🏃 Sprint Plan</h1>
-<blockquote>
-<p>3-week Agile sprint plan for the Bank of Fiji Online Banking System.
-Each sprint maps directly to the client's weekly milestone.</p>
-</blockquote>
-<hr>
-<h2>Sprint Overview</h2>
-
-Sprint | Week | Client Milestone
--- | -- | --
-Sprint 1 | Week 1 | Login/logout + project structure working
-Sprint 2 | Week 2 | 30% of features functional
-Sprint 3 | Week 3 | All remaining features + demo ready
-
-
-<blockquote>
-<p>Update this table at the end of each sprint retrospective.</p>
-</blockquote>
-<hr>
-<p><em>Last updated: March 2026</em></p></body></html><!--EndFragment-->
-</body>
-</html># 🏃 Sprint Plan
+# 🏃 Sprint Plan
 
 > 3-week Agile sprint plan for the Bank of Fiji Online Banking System.
 > Each sprint maps directly to the client's weekly milestone.
@@ -32,9 +9,9 @@ Sprint 3 | Week 3 | All remaining features + demo ready
 
 | Sprint | Week | Client Milestone | Total Points |
 |--------|------|-----------------|-------------|
-| [[Sprint 1](https://claude.ai/chat/c66783cd-e57c-403f-91df-e7c17cd2c827#sprint-1)](#sprint-1) | Week 1 | Login/logout + project structure working | 20 pts |
-| [[Sprint 2](https://claude.ai/chat/c66783cd-e57c-403f-91df-e7c17cd2c827#sprint-2)](#sprint-2) | Week 2 | 30% of features functional | 37 pts |
-| [[Sprint 3](https://claude.ai/chat/c66783cd-e57c-403f-91df-e7c17cd2c827#sprint-3)](#sprint-3) | Week 3 | All remaining features + demo ready | 46 pts |
+| [Sprint 1](#sprint-1) | Week 1 | Login/logout + project structure working | 20 pts |
+| [Sprint 2](#sprint-2) | Week 2 | 30% of features functional | 37 pts |
+| [Sprint 3](#sprint-3) | Week 3 | All remaining features + demo ready | 46 pts |
 
 ---
 
