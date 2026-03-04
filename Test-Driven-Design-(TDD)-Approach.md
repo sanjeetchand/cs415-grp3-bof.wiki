@@ -7,7 +7,7 @@
 
 ## Overview
 
-This page documents Group 3's approach to Test-Driven Development (TDD) for the BoF system — including our rationale, constraints, tools, and what we have chosen to test and why.
+This page documents our approach to Test-Driven Development (TDD) for the BoF system — including our rationale, constraints, tools, and what we have chosen to test and why.
 
 TDD is a core Agile/XP practice covered in the CS415 Lecture 2 materials. Rather than applying it rigidly across the entire codebase, we adopt a **pragmatic TDD strategy** that targets the highest-risk areas of the system: business logic involving money, security, and financial calculations.
 
@@ -17,7 +17,7 @@ TDD is a core Agile/XP practice covered in the CS415 Lecture 2 materials. Rather
 
 > **Full strict TDD on a 3-week project with 4 members is not practical. Selective TDD on critical business logic is both achievable and responsible.**
 
-This is not cutting corners — it reflects how professional development teams apply TDD in constrained environments. The Agile Manifesto values **working software** and **responding to change**, not dogmatic process adherence.
+This is not cutting corners — it reflects how professional development teams apply TDD in constrained environments. The Agile Manifesto values **working software** and **responding to change**.
 
 ### Where We Apply TDD (Write test first)
 
@@ -89,29 +89,6 @@ Add to `package.json`:
 
 ---
 
-### Python + Flask / Django Stack
-
-| Purpose | Tool | Command |
-|---------|------|---------|
-| Unit tests | **pytest** | `pip install pytest` |
-| Flask endpoint testing | **Flask test client** | Built into Flask |
-| Django endpoint testing | **Django TestCase** | Built into Django |
-| Mocking | **unittest.mock** | Built into Python |
-| Run all tests | — | `pytest` |
-
----
-
-### Java + Spring Boot Stack
-
-| Purpose | Tool | Notes |
-|---------|------|-------|
-| Unit tests | **JUnit 5** | Included with Spring Initializr |
-| Mocking | **Mockito** | Included with Spring Boot Test |
-| Integration tests | **MockMvc** | Built into Spring Boot Test |
-| Run all tests | — | `./mvnw test` |
-
----
-
 ## Test Folder Structure
 
 Tests mirror the structure of the services they cover:
@@ -143,7 +120,7 @@ backend/
         /--------\
        / Integration\    ← Some: Supertest / MockMvc hitting real endpoints
       /--------------\
-     /   Unit Tests   \  ← Most: Jest / pytest / JUnit on service layer
+     /   Unit Tests   \  ← Most: Jest  on service layer
     /__________________\
 ```
 
@@ -284,79 +261,6 @@ describe('AuthService', () => {
 
 ---
 
-### Python — TransferService Unit Tests (pytest)
-
-```python
-# tests/test_transfer_service.py
-import pytest
-from unittest.mock import MagicMock, patch
-from services.transfer_service import transfer
-from utils.errors import AppError
-
-def test_insufficient_funds_raises_error():
-    """T2: Transfer should fail when sender has insufficient balance."""
-    with pytest.raises(AppError) as exc_info:
-        transfer(from_balance=50.00, to_id=2, amount=200.00)
-    assert exc_info.value.code == "INSUFFICIENT_FUNDS"
-
-def test_zero_amount_raises_error():
-    """T3: Transfer amount must be greater than zero."""
-    with pytest.raises(AppError) as exc_info:
-        transfer(from_balance=500.00, to_id=2, amount=0)
-    assert exc_info.value.code == "INVALID_AMOUNT"
-
-def test_successful_transfer_returns_success():
-    """T1: Valid transfer should return success and updated balance."""
-    result = transfer(from_balance=500.00, to_id=2, amount=100.00)
-    assert result["success"] is True
-    assert result["new_balance"] == 400.00
-```
-
----
-
-### Java — TransferService Unit Tests (JUnit + Mockito)
-
-```java
-// src/test/java/com/bof/services/TransferServiceTest.java
-@ExtendWith(MockitoExtension.class)
-class TransferServiceTest {
-
-    @Mock
-    private AccountRepository accountRepo;
-
-    @InjectMocks
-    private TransferService transferService;
-
-    @Test
-    @DisplayName("T2: Should throw INSUFFICIENT_FUNDS when balance too low")
-    void shouldThrowWhenInsufficientFunds() {
-        Account sender = new Account(1L, new BigDecimal("50.00"));
-        when(accountRepo.findById(1L)).thenReturn(Optional.of(sender));
-
-        AppException ex = assertThrows(AppException.class, () ->
-            transferService.transfer(1L, 2L, new BigDecimal("200.00"))
-        );
-        assertEquals("INSUFFICIENT_FUNDS", ex.getCode());
-    }
-
-    @Test
-    @DisplayName("T1: Should complete transfer with valid balance")
-    void shouldCompleteValidTransfer() {
-        Account sender = new Account(1L, new BigDecimal("500.00"));
-        Account receiver = new Account(2L, new BigDecimal("100.00"));
-        when(accountRepo.findById(1L)).thenReturn(Optional.of(sender));
-        when(accountRepo.findById(2L)).thenReturn(Optional.of(receiver));
-
-        TransferResult result = transferService.transfer(1L, 2L, new BigDecimal("100.00"));
-
-        assertTrue(result.isSuccess());
-        assertEquals(new BigDecimal("400.00"), result.getSenderNewBalance());
-    }
-}
-```
-
----
-
 ## Running Tests
 
 ### Before pushing any code to GitHub, run:
@@ -364,12 +268,6 @@ class TransferServiceTest {
 ```bash
 # Node.js
 npm test
-
-# Python
-pytest --tb=short
-
-# Java
-./mvnw test
 ```
 
 All tests must be **green** before a pull request is merged. If a test breaks, the code does not merge — this is the team agreement.
@@ -389,7 +287,7 @@ For Assignment 1, we target the following coverage on the service layer:
 | Controllers / Routes | Integration tests only |
 | Frontend | Manual testing |
 
-Coverage reports are generated with `npm test -- --coverage` (Jest) or `pytest --cov` (Python).
+Coverage reports are generated with `npm test -- --coverage` (Jest).
 
 ---
 
@@ -403,8 +301,6 @@ Implementing TDD directly supports the following marking rubric areas:
 | **Professional expectations** — up-to-date development process management | Tests are living proof of Agile practice |
 | **Human Factors** — prototype caters for users' satisfiability | Acceptance criteria from user stories become test assertions |
 | **Teamwork** — completion of tasks on time | Failing tests surface integration issues early, not at demo time |
-
-TDD is also directly referenced in the **CS415 Lecture 2** slides under Agile Testing & Extreme Programming (XP) practices.
 
 ---
 
