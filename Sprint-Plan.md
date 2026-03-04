@@ -7,11 +7,11 @@
 
 ## Sprint Overview
 
-| Sprint | Week | Client Milestone | Total Points |
-|--------|------|-----------------|-------------|
-| [Sprint 1](#sprint-1) | Week 1 | Login/logout + project structure working | 20 pts |
-| [Sprint 2](#sprint-2) | Week 2 | 30% of features functional | 37 pts |
-| [Sprint 3](#sprint-3) | Week 3 | All remaining features + demo ready | 46 pts |
+| Sprint | Week | Client Milestone |
+|--------|------|-----------------|
+| [Sprint 1](#sprint-1) | Week 1 | Login/logout + project structure working |
+| [Sprint 2](#sprint-2) | Week 2 | 30% of features functional |
+| [Sprint 3](#sprint-3) | Week 3 | All remaining features + demo ready |
 
 ---
 
@@ -19,12 +19,10 @@
 
 | Member | Role | Available Sprints |
 |--------|------|------------------|
-| Member A | Project Manager | All sprints (coordination + Wiki) |
-| Member B | Backend Dev 1 | All sprints |
-| Member C | Backend Dev 2 | All sprints |
-| Member D | Frontend Dev | All sprints |
-
-> If a 5th member joins: redistribute Sprint 2 backend tasks (T-12 to T-16)
+| Sanjeet | Project Manager | All sprints (coordination + Wiki + lead dev) |
+| Shyna | Backend Dev 1 | All sprints |
+| Nishal | Backend Dev 2 | All sprints |
+| Sultan | Frontend Dev | All sprints |
 
 ---
 
