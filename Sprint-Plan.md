@@ -8,11 +8,11 @@ Each sprint maps directly to the client's weekly milestone.</p>
 <hr>
 <h2>Sprint Overview</h2>
 
-Sprint | Week | Client Milestone | Total Points
+Sprint | Week | Client Milestone 
 -- | -- | -- | --
-Sprint 1 | Week 1 | Login/logout + project structure working | 20 pts
-Sprint 2 | Week 2 | 30% of features functional | 37 pts
-Sprint 3 | Week 3 | All remaining features + demo ready | 46 pts
+Sprint 1 | Week 1 | Login/logout + project structure working 
+Sprint 2 | Week 2 | 30% of features functional 
+Sprint 3 | Week 3 | All remaining features + demo ready 
 
 
 <blockquote>
