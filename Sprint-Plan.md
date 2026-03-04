@@ -43,10 +43,9 @@
 | T-07 | US-02/04 | Frontend: Login page + Logout button + JWT session handling | Sultan | 🔴 Must Have |
 | T-08 | — | Create GitHub Wiki: Home, User Stories, initial backlog pages | Sanjeet | 🔴 Must Have |
 
-**Sprint 1 Total: 20 points**
 
 ### Sprint 1 Definition of Done
-- [ ] User can register a new account
+- [x] User can register a new account
 - [ ] User can log in and receive a JWT token
 - [ ] User can log out and session is invalidated
 - [ ] Project repo structure is clean and documented
