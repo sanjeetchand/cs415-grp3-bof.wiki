@@ -65,7 +65,7 @@ A conflicting requirement occurs when two or more requirements cannot both be fu
 | **Conflict** | If the system withholds tax upfront and a customer later provides a TIN, the already-withheld amounts create a reconciliation problem. Should the system reverse past withholding? Auto-adjust? This interacts with FRCS reporting requirements. |
 | **Priority** | FRCS compliance and system simplicity take precedence |
 | **Resolution** | The system applies the non-resident withholding rate by default. Once a customer provides a valid TIN, the **resident rate applies going forward only** — past withholding is not reversed automatically. The customer may claim a tax adjustment directly with FRCS using their statement. A note is recorded in the system flagging the rate change date. |
-| **Trade-off** | The customer bears the minor inconvenience of a manual FRCS adjustment for the period before TIN was provided. This is standard banking practice in Fiji. |
+| **Trade-off** | The customer bears the minor inconvenience of a manual FRCS adjustment for the period before TIN was provided. This is standard tax return practice in Fiji. |
 | **Impact on** | [US-18](../issues/19), [US-19](../issues/20) |
 
 ---
@@ -74,13 +74,13 @@ A conflicting requirement occurs when two or more requirements cannot both be fu
 
 | | Details |
 |-|---------|
-| **Requirement A** | US-07: System must automatically charge $2.50/month to Simple Access accounts |
+| **Requirement A** | [US-07](../issues/8): System must automatically charge $2.50/month to Simple Access accounts |
 | **Requirement B** | System must not create negative account balances (overdraft) |
 | **Conflict** | If a Simple Access account has a balance below $2.50 when the monthly fee runs, charging the full fee would overdraw the account. |
 | **Priority** | No overdraft (Requirement B) takes precedence |
 | **Resolution** | If the balance is below $2.50 when the fee runs, the account is **flagged** with a "fee pending" status and the customer is notified by SMS. The fee is not applied until sufficient funds are deposited. Alternatively, the partial balance is deducted and the remainder is carried forward as a debt flag. |
 | **Trade-off** | The bank may miss collecting the fee if the customer does not deposit funds. However, creating negative balances introduces greater financial and legal complexity. |
-| **Impact on** | US-07 |
+| **Impact on** | [US-07](../issues/8) |
 
 ---
 
