@@ -11,7 +11,7 @@ The system follows a strict **client-server separation**. The frontend is a comp
 ```
 ┌─────────────────────────────────────────────────────┐
 │                  CLIENT LAYER                        │
-│         Web Browser (React / Vue / HTML+JS)          │
+│    Web Browser (React / Vue / HTML+JS / Mobile)      │
 │  Login | Dashboard | Transfers | Statements | Loans  │
 └──────────────────────┬──────────────────────────────┘
                        │ HTTPS · JSON · JWT Bearer Token
@@ -50,7 +50,7 @@ The system follows a strict **client-server separation**. The frontend is a comp
 
 ### 1. Client Layer (Frontend)
 - Runs entirely in the browser — separate from the backend
-- Communicates with backend via `fetch` / `axios` HTTP calls
+- Communicates with backend via `axios` HTTP calls
 - Stores JWT token in memory or sessionStorage
 - Sends token as `Authorization: Bearer <token>` header on every request
 - **Key constraint:** No direct database access — everything goes through the API
@@ -164,13 +164,13 @@ Recommended: **PostgreSQL** or **MySQL** with an ORM (Sequelize / Prisma / Hiber
 | Layer | Technology Options |
 |-------|------------------|
 | **Frontend** | React / Vue / Vanilla HTML+JS, Axios, Bootstrap / Tailwind |
-| **Backend** | Node.js + Express **OR** Django/Flask (Python) **OR** Spring Boot (Java) |
+| **Backend** | Node.js + Express |
 | **Authentication** | JWT (jsonwebtoken / PyJWT / jjwt), bcrypt |
-| **Database** | PostgreSQL (recommended) / MySQL / SQLite |
-| **ORM** | Sequelize / Prisma (Node) · SQLAlchemy (Python) · Hibernate (Java) |
-| **PDF Generation** | PDFKit (Node) / ReportLab (Python) |
+| **Database** | PostgreSQL |
+| **ORM** | Sequelize / Prisma |
+| **PDF Generation** | PDFKit |
 | **SMS** | Twilio SDK / Mock (console log in dev) |
-| **Scheduler** | node-cron (Node) / APScheduler (Python) / Spring Scheduler (Java) |
+| **Scheduler** | node-cron |
 | **Dev Tools** | GitHub Projects, Postman, dotenv, Nodemon |
 
 ---
@@ -178,7 +178,7 @@ Recommended: **PostgreSQL** or **MySQL** with an ORM (Sequelize / Prisma / Hiber
 ## Key Design Decisions
 
 ### Why Client-Server Separation?
-The assignment explicitly states the web frontend will be **replaced by a mobile app** in a later assignment. By keeping the frontend completely separate and having the backend expose only REST APIs, the mobile client can reuse the entire backend unchanged.
+The web frontend will be **replaced by a mobile app** in a later assignment. By keeping the frontend completely separate and having the backend expose only REST APIs, the mobile client can reuse the entire backend unchanged.
 
 ### Why JWT over Sessions?
 JWT tokens are stateless — the server doesn't need to store session data. This makes the backend more scalable and simpler to test with Postman.
