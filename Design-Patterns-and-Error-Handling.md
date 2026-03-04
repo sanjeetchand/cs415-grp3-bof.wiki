@@ -25,15 +25,15 @@ cs415-grp3-bof/
 │   ├── routes/             ← URL routing definitions
 │   ├── utils/              ← Helpers: token gen, OTP, PDF, AppError class
 │   ├── config/             ← DB config, environment variables
-│   ├── app.js              ← Express app setup + middleware registration
-│   └── server.js           ← Entry point, process error handlers
+│   ├── app.ts              ← Express app setup + middleware registration
+│   └── server.ts           ← Entry point, process error handlers
 │
 ├── frontend/
 │   ├── pages/              ← Login, Dashboard, Transfer, Statements, Loans
 │   ├── components/         ← Reusable UI elements (navbar, modals, cards)
 │   ├── services/           ← API call functions (axios wrappers)
 │   ├── utils/              ← Token storage, date/currency formatters
-│   └── index.html / main.js
+│   └── index.html / main.ts
 │
 ├── .env                    ← Environment variables (NEVER commit to GitHub)
 ├── .env.example            ← Template showing required variables
@@ -47,7 +47,7 @@ cs415-grp3-bof/
 
 ## 🎨 Design Patterns in Use
 
-The following patterns are applied across the BoF system. These are standard GoF (Gang of Four) and architectural patterns — understanding them is also directly relevant to the CS415 Short Test.
+The following patterns are applied across the BoF system. These are standard GoF (Gang of Four) and architectural patterns.
 
 ### 1. Layered Architecture (MVC variant)
 
@@ -81,7 +81,7 @@ const sequelize = new Sequelize(process.env.DB_URL);
 module.exports = sequelize;
 ```
 
-> Note: The Singleton pattern was asked in the 2024 CS415 Short Test (Question 13). Key advantage: controlled access to a shared resource. Key disadvantage: harder to test in isolation.
+> Key advantage: controlled access to a shared resource. Key disadvantage: harder to test in isolation.
 
 ---
 
@@ -116,7 +116,7 @@ Every incoming API request passes through a chain of middleware before reaching 
 Request → Logger → Rate Limiter → JWT Auth → Controller → Error Handler
 ```
 
-Each middleware either passes the request forward or short-circuits it with an error response. This is Express's built-in pattern and maps directly to the Chain of Responsibility GoF pattern.
+Each middleware either passes the request forward or short-circuits it with an error response. This is Express's built-in pattern and maps directly to the Chain of Responsibility pattern.
 
 ---
 
@@ -133,7 +133,7 @@ Each middleware either passes the request forward or short-circuits it with an e
 All intentional errors in the system are thrown as `AppError` instances. This gives every error a user-facing message, an HTTP status code, and a machine-readable code.
 
 ```javascript
-// utils/AppError.js
+// utils/AppError.ts
 class AppError extends Error {
   constructor(userMessage, statusCode, code) {
     super(userMessage);
@@ -156,10 +156,10 @@ throw new AppError("OTP has expired. Please request a new one.", 400, "OTP_EXPIR
 
 ### Global Error Handler Middleware
 
-One central error handler is registered in `app.js`. All errors — whether thrown intentionally with `AppError` or unexpected crashes — bubble up here.
+One central error handler is registered in `app.ts`. All errors — whether thrown intentionally with `AppError` or unexpected crashes — bubble up here.
 
 ```javascript
-// middleware/errorHandler.js
+// middleware/errorHandler.ts
 const errorHandler = (err, req, res, next) => {
 
   // 1. Full detail logged server-side for developers
@@ -185,10 +185,10 @@ const errorHandler = (err, req, res, next) => {
 module.exports = errorHandler;
 ```
 
-Registration in `app.js` — must be the **last** middleware:
+Registration in `app.ts` — must be the **last** middleware:
 
 ```javascript
-// app.js
+// app.ts
 const errorHandler = require('./middleware/errorHandler');
 // ... all routes registered above ...
 app.use(errorHandler);
@@ -198,10 +198,10 @@ app.use(errorHandler);
 
 ### Unhandled Exceptions & Promise Rejections
 
-Added to `server.js` — catches anything that slips through:
+Added to `server.ts` — catches anything that slips through:
 
 ```javascript
-// server.js
+// server.ts
 process.on('uncaughtException', (err) => {
   console.error('UNCAUGHT EXCEPTION — shutting down:', err);
   process.exit(1);  // crash loudly so the team notices immediately
@@ -220,7 +220,7 @@ process.on('unhandledRejection', (reason) => {
 Money transfers must **never partially complete**. If the debit succeeds but the credit fails, both operations must be rolled back. This is handled with database transactions:
 
 ```javascript
-// services/TransferService.js
+// services/TransferService.ts
 const transfer = async (fromId, toId, amount) => {
   const t = await sequelize.transaction();
   try {
@@ -264,7 +264,7 @@ Every single API response — success or failure — follows the same JSON shape
 The frontend catches all API errors and shows friendly UI messages — never raw console errors or blank screens:
 
 ```javascript
-// frontend/services/api.js
+// frontend/services/api.ts
 try {
   const res = await axios.post('/api/transfer', payload);
   showToast("Transfer successful! ✅", "success");
@@ -281,10 +281,10 @@ try {
 
 | Concern | Solution |
 |---|---|
-| Unhandled exceptions | `process.on('uncaughtException')` in `server.js` |
-| Unhandled promise rejections | `process.on('unhandledRejection')` in `server.js` |
+| Unhandled exceptions | `process.on('uncaughtException')` in `server.ts` |
+| Unhandled promise rejections | `process.on('unhandledRejection')` in `server.ts` |
 | Business logic errors | `throw new AppError(userMessage, statusCode, code)` |
-| Central catch-all | Global `errorHandler` middleware in `app.js` |
+| Central catch-all | Global `errorHandler` middleware in `app.ts` |
 | Stack traces | Logged server-side only — never sent to client |
 | Money operations | Database transactions with automatic rollback |
 | Auth failures | Always `401` with `"Invalid credentials."` — never reveal which field |
