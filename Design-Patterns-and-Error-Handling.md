@@ -277,6 +277,16 @@ try {
 
 ---
 
+### OTP Security — Invalidate Before Issue
+
+Before creating a new OTP, any existing unused tokens for that user are 
+marked `is_used = true`. This prevents OTP flooding (multiple valid codes 
+existing simultaneously) and replay attacks. The check also validates the 
+`userId` exists first — issuing an OTP for a non-existent user would create 
+orphaned DB rows.
+
+---
+
 ## 📋 Error Handling Summary
 
 | Concern | Solution |
