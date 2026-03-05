@@ -191,4 +191,48 @@ Money transfers must debit one account AND credit another in a single database t
 
 ---
 
+## Architecture Decision Records (ADRs)
+
+> ADRs document significant technical decisions made during development,
+> the reasoning behind them, and any trade-offs accepted.
+
+---
+
+### ADR-001 — UUID Primary Keys for Public-Facing Tables
+
+| | |
+|-|-|
+| **Date** | March 2026 |
+| **Status** | Accepted |
+| **Decided by** | Group 3 |
+
+**Context**
+The system needs to identify users, accounts, and transactions via API
+URLs and JSON responses. The default choice would be auto-incrementing
+integers.
+
+**Decision**
+Use `UUID v4` (`DataTypes.UUID` with `defaultValue: DataTypes.UUIDV4`)
+as the primary key on the `users`, `accounts`, and `transactions` tables.
+Internal-only tables (`otp_tokens`) retain integer PKs.
+
+**Rationale**
+- Sequential integers expose enumeration attacks — an attacker can probe
+  `/api/accounts/1`, `/api/accounts/2` etc.
+- UUIDs are non-guessable, eliminating this attack surface without
+  adding middleware complexity
+- Industry standard in fintech (Stripe, PayPal use UUIDs in all
+  public-facing identifiers)
+- PostgreSQL generates UUIDs natively — no application-layer dependency
+
+**Trade-offs accepted**
+- Marginally larger storage (16 bytes vs 4 bytes) — negligible at this scale
+- Slightly less readable in development logs
+- All `user_id` foreign keys must also be `DataTypes.UUID` to match
+
+**Alternatives considered**
+- Auto-increment integer — rejected due to enumeration risk
+- Node-generated UUID (`uuid` npm package) — rejected in favour of
+  letting PostgreSQL own ID generation
+
 *Last updated: March 2026*
