@@ -160,7 +160,9 @@ The following are the minimum required test cases for each critical service.
 | A6 | Access protected route with expired JWT | Return `401 Unauthorized` |
 | A7 | OTP used within expiry window | Validated successfully |
 | A8 | OTP used after expiry (5 min) | Throw `OTP_EXPIRED` error |
-
+| A9 | sendOtp with valid userId | OTP created and sent |
+| A10 | sendOtp with non-existent userId | Throw `USER_NOT_FOUND` (404) |
+| A11 | sendOtp when existing unused OTP exists | Old OTP invalidated, new one issued |
 ---
 
 ### AccountService
