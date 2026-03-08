@@ -277,12 +277,112 @@ try {
 
 ---
 
+### Password Policy — Dual Enforcement
+
+Password strength is enforced at **both layers** — frontend for UX, backend as the security gate.
+
+**Backend (`AuthService.register`)** validates before hashing:
+
+```typescript
+const PASSWORD_POLICY = /^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9]).{8,}$/;
+
+if (!PASSWORD_POLICY.test(password)) {
+  throw new AppError(
+    'Password must be at least 8 characters and include an uppercase letter, a lowercase letter, and a number.',
+    400,
+    'WEAK_PASSWORD'
+  );
+}
+```
+
+The backend check is non-negotiable — the frontend can be bypassed via direct API calls (curl, Postman), so the policy must live in the service layer.
+
+**Frontend (`RegisterPage`)** shows live feedback as the user types:
+- A 4-segment strength bar (Weak → Fair → Good → Strong) with colour coding
+- Per-rule checklist showing which requirements are met/unmet
+- Form submission is blocked until all rules pass
+
+The rules on both sides are identical — a user who satisfies the frontend checklist will never hit a backend `WEAK_PASSWORD` rejection.
+
+---
+
+### Session Security — HttpOnly Cookie for JWT
+
+The JWT is **never stored in `localStorage` or `sessionStorage`**. Instead, on successful login the server sets an `HttpOnly` cookie:
+
+```typescript
+// authController.ts — login
+res.cookie('token', result.token, {
+    httpOnly: true,                        // JavaScript cannot read this cookie
+    secure: process.env.NODE_ENV === 'production', // HTTPS only in production
+    sameSite: 'strict',                    // Blocks cross-site request forgery
+    maxAge: 7 * 24 * 60 * 60 * 1000,      // 7-day expiry
+});
+```
+
+On logout the cookie is explicitly cleared:
+
+```typescript
+// authController.ts — logout
+res.clearCookie('token', { httpOnly: true, sameSite: 'strict' });
+```
+
+The auth middleware reads from `req.cookies.token` (via `cookie-parser`) instead of the `Authorization` header:
+
+```typescript
+// middleware/auth.ts
+const token = req.cookies?.token;
+```
+
+**Why this matters for a banking app:**
+`localStorage` is readable by any JavaScript on the page. A single XSS vulnerability (malicious script, injected ad, compromised dependency) lets an attacker call `localStorage.getItem('token')` and steal the session. An `HttpOnly` cookie cannot be read by JavaScript at all — XSS cannot exfiltrate it.
+
+**Trade-off acknowledged:**
+The frontend cannot read the cookie to check "is the user logged in?". A lightweight non-sensitive flag (`bof_session`) is stored in `sessionStorage` purely for client-side route guarding. This flag carries no credentials — if it's spoofed, the next protected API call returns a `401` and the user is redirected to login. `sessionStorage` is also automatically cleared when the browser tab closes, giving natural session timeout.
+
+---
+
+### Mobile Client Compatibility — Dual Auth Strategy
+
+Mobile HTTP clients (React Native, Flutter, etc.) cannot use `HttpOnly` cookies — they have no browser cookie jar and `Set-Cookie` headers are ignored. To support a future mobile app without any breaking changes, the auth layer handles **both strategies simultaneously**:
+
+**1. Login response — token returned in body and cookie**
+
+```typescript
+// authController.ts — login
+res.cookie('token', result.token, { httpOnly: true, secure: isProduction, sameSite: 'strict', maxAge: ... });
+sendSuccess(res, { user: result.user, token: result.token }, 'Login successful.');
+// Web clients use the cookie and ignore the body token.
+// Mobile clients read the body token and store it in device secure storage (iOS Keychain / Android Keystore).
+```
+
+**2. Auth middleware — cookie first, Bearer header fallback**
+
+```typescript
+// middleware/auth.ts
+const cookieToken = req.cookies?.token;
+const headerToken = req.headers.authorization?.startsWith('Bearer ')
+    ? req.headers.authorization.split(' ')[1]
+    : null;
+
+const token = cookieToken ?? headerToken;
+```
+
+| Client | Token source | How it authenticates |
+|--------|-------------|----------------------|
+| Web (React) | HttpOnly cookie (automatic) | Cookie sent by browser on every request |
+| Mobile (future) | Device secure storage | `Authorization: Bearer <token>` header |
+
+This means the mobile app requires **zero backend changes** when it is built — it reads the token from the login response body, stores it securely, and attaches it as a Bearer header. The backend already handles both.
+
+---
+
 ### OTP Security — Invalidate Before Issue
 
-Before creating a new OTP, any existing unused tokens for that user are 
-marked `is_used = true`. This prevents OTP flooding (multiple valid codes 
-existing simultaneously) and replay attacks. The check also validates the 
-`userId` exists first — issuing an OTP for a non-existent user would create 
+Before creating a new OTP, any existing unused tokens for that user are
+marked `is_used = true`. This prevents OTP flooding (multiple valid codes
+existing simultaneously) and replay attacks. The check also validates the
+`userId` exists first — issuing an OTP for a non-existent user would create
 orphaned DB rows.
 
 ---
@@ -298,6 +398,7 @@ orphaned DB rows.
 | Stack traces | Logged server-side only — never sent to client |
 | Money operations | Database transactions with automatic rollback |
 | Auth failures | Always `401` with `"Invalid credentials."` — never reveal which field |
+| JWT storage | HttpOnly cookie — never `localStorage`, immune to XSS token theft |
 | Validation errors | `400` with specific field guidance (`"Amount must be > 0"`) |
 | Frontend crashes | `try/catch` on every API call, fallback UI toast message |
 | Developer logs | Timestamp, method, path, userId, error message, stack |

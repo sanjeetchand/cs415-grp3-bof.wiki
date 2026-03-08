@@ -163,6 +163,7 @@ The following are the minimum required test cases for each critical service.
 | A9 | sendOtp with valid userId | OTP created and sent |
 | A10 | sendOtp with non-existent userId | Throw `USER_NOT_FOUND` (404) |
 | A11 | sendOtp when existing unused OTP exists | Old OTP invalidated, new one issued |
+| A12 | Register with weak password (no uppercase / too short / no number) | Throw `WEAK_PASSWORD` error (400) |
 ---
 
 ### AccountService

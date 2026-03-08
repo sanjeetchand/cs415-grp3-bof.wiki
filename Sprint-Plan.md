@@ -34,23 +34,25 @@
 
 | Task ID | Story | Task | Assignee | Priority |
 |---------|-------|------|----------|----------|
-| T-01 | — | Set up GitHub repo, project structure, README, GitHub Projects board | Sanjeet | 🔴 Must Have |
-| T-02 | US-01 | Design DB schema (users, accounts, transactions, otp_tokens tables) | Shyna & Sanjeet | 🔴 Must Have |
-| T-03 | US-01 | Backend: `POST /api/auth/register` endpoint | Shyna | 🔴 Must Have |
-| T-04 | US-02 | Backend: `POST /api/auth/login` endpoint (JWT token issued) | Nishal & Sanjeet| 🔴 Must Have |
-| T-05 | US-04 | Backend: `POST /api/auth/logout` endpoint | Nishal | 🔴 Must Have |
-| T-06 | US-01 | Frontend: Registration page (form + API call) | Sultan & Sanjeet | 🔴 Must Have |
-| T-07 | US-02/04 | Frontend: Login page + Logout button + JWT session handling | Sultan | 🔴 Must Have |
-| T-08 | — | Create GitHub Wiki: Home, User Stories, initial backlog pages | Sanjeet | 🔴 Must Have |
+| T-01 | — | Set up GitHub repo, project structure, README, GitHub Projects board | Sanjeet | 🔴 Must Have | ✅ Done |
+| T-02 | US-01 | Design DB schema (users, accounts, transactions, otp_tokens tables) | Shyna & Sanjeet | 🔴 Must Have | ✅ Done |
+| T-03 | US-01 | Backend: `POST /api/auth/register` endpoint | Shyna | 🔴 Must Have | ✅ Done |
+| T-04 | US-02 | Backend: `POST /api/auth/login` endpoint (JWT token issued) | Nishal & Sanjeet| 🔴 Must Have | ✅ Done |
+| T-05 | US-04 | Backend: `POST /api/auth/logout` endpoint | Nishal | 🔴 Must Have | ✅ Done |
+| T-06 | US-01 | Frontend: Registration page (form + API call) | Sultan & Sanjeet | 🔴 Must Have | ✅ Done |
+| T-07 | US-02/04 | Frontend: Login page + Logout button + JWT session handling | Sultan | 🔴 Must Have | ✅ Done |
+| T-08 | — | Create GitHub Wiki: Home, User Stories, initial backlog pages | Sanjeet | 🔴 Must Have | ✅ Done |
 
 
 ### Sprint 1 Definition of Done
-- [ ] User can register a new account
-- [ ] User can log in and receive a JWT token
-- [ ] User can log out and session is invalidated
-- [ ] Project repo structure is clean and documented
-- [ ] GitHub Projects board is live with all issues added
-- [ ] GitHub Wiki Home and User Stories pages published
+- [x] User can register a new account
+- [x] User can log in and receive a JWT token
+- [x] User can log out and session is invalidated
+- [x] Project repo structure is clean and documented
+- [x] GitHub Projects board is live with all issues added
+- [x] GitHub Wiki Home and User Stories pages published
+
+**Sprint 1 Status: ✅ COMPLETED — Week 1**
 
 ---
 
@@ -60,18 +62,20 @@
 
 > Client expects: At least 30% of the total system features working.
 
-| Task ID | Story | Task | Assignee | Priority |
-|---------|-------|------|----------|----------|
-| T-09 | US-05/06 | Backend: Account creation API + account type selection (Simple/Savings) | Member B | 🔴 Must Have |
-| T-10 | US-05 | Frontend: Dashboard showing balance, account type, account number | Member D | 🔴 Must Have |
-| T-11 | US-09 | Backend: Money transfer API with balance validation + atomic DB transaction | Member C | 🔴 Must Have |
-| T-12 | US-03 | Backend: OTP generation + SMS notification service (Twilio or mock) | Member B | 🔴 Must Have |
-| T-13 | US-10 | Backend: Transaction history API `GET /api/transactions` with filters | Member C | 🔴 Must Have |
-| T-14 | US-10 | Frontend: Transaction history page with date filter | Member D | 🔴 Must Have |
-| T-15 | US-09 | Frontend: Money transfer form + OTP verification screen | Member D | 🔴 Must Have |
-| T-16 | US-12 | Backend: Manual bill payment API `POST /api/transactions/bills/pay` | Member B | 🔴 Must Have |
-| T-17 | US-12 | Frontend: Bill payment form | Member D | 🔴 Must Have |
-| T-18 | — | Update Wiki: Sprint 2 backlog, standup notes, UAT test cases draft | Member A | 🔴 Must Have |
+| Task ID | Story | Task | Assignee | Priority | Status |
+|---------|-------|------|----------|----------|--------|
+| T-09 | US-05/06 | Backend: Account creation API + account type selection (Simple/Savings) — AccountService + AccountController + routes | Shyna | 🔴 Must Have | 🔄 In Progress |
+| T-10 | US-05 | Frontend: Dashboard showing balance, account type, account number + account creation dialog | Sultan | 🔴 Must Have | 🔄 In Progress |
+| T-11 | US-09 | Backend: Money transfer API with balance validation + atomic DB transaction + OTP gate > $500 — TransferService | Nishal | 🔴 Must Have | 🔄 In Progress |
+| T-12 | US-03 | Backend: OTP endpoints `POST /api/auth/otp/send` + `POST /api/auth/otp/verify` + SMS notification | Shyna | 🔴 Must Have | 🔄 In Progress |
+| T-13 | US-10 | Backend: Transaction history API `GET /api/transactions` with filters + Statements API + PDF export | Nishal | 🔴 Must Have | 🔄 In Progress |
+| T-14 | US-10 | Frontend: Transaction history page with date filter + Statements page + PDF download | Sultan | 🔴 Must Have | 🔄 In Progress |
+| T-15 | US-09 | Frontend: Money transfer form + OTP verification dialog | Sultan | 🔴 Must Have | 🔄 In Progress |
+| T-16 | US-12 | Backend: Bill payment API `POST /api/transactions/bills/pay` + scheduling endpoints + ScheduledPayment model + cron job | Shyna | 🔴 Must Have | 🔄 In Progress |
+| T-17 | US-12 | Frontend: Bill payment form | Sultan | 🔴 Must Have | 🔄 In Progress |
+| T-18 | US-16/17 | Backend: Loans API — `GET /api/loans/products`, `POST /api/loans/apply`, `GET /api/loans/:id/status` | Sanjeet | 🟠 Should Have | 🔄 In Progress |
+| T-19 | US-16/17 | Frontend: Loans page — products list, apply form, status view | Sultan | 🟠 Should Have | 🔄 In Progress |
+| T-20 | — | Update Wiki: Sprint 2 standup notes, UAT test cases draft, Sprint-Plan status | Sanjeet | 🔴 Must Have | 🔄 In Progress |
 
 ### Sprint 2 Definition of Done
 - [ ] Customers can view their account balance and details
@@ -82,6 +86,11 @@
 - [ ] SMS notification fires on money received
 - [ ] All Sprint 2 standup notes recorded in Wiki
 
+**Sprint 2 Status: 🔄 IN PROGRESS — Week 2**
+
+> **Key dependency:** Shyna's OTP endpoints (T-12) must merge before Nishal can wire the $500 OTP gate and Sultan can build the OTP dialog.
+> Shyna's Accounts API (T-09) must merge before Sultan can populate the transfer form dropdowns.
+
 ---
 
 <a name="sprint-3"></a>
@@ -90,18 +99,17 @@
 
 > Client expects: Full system working and demonstrable.
 
-| Task ID | Story | Task | Assignee | Priority |
-|---------|-------|------|----------|----------|
-| T-19 | US-14/15 | Backend: Statement generation API + PDF export (PDFKit/jsPDF) | Member C | 🔴 Must Have |
-| T-20 | US-14/15 | Frontend: Statement viewer page + Download PDF button | Member D | 🔴 Must Have |
-| T-21 | US-13 | Backend: Scheduled bill payment cron job | Member B | 🟠 Should Have |
-| T-22 | US-13 | Frontend: Schedule payment form + manage scheduled payments | Member D | 🟠 Should Have |
-| T-23 | US-07/08 | Backend: Monthly fee deduction + interest rate application jobs | Member C | 🟠 Should Have |
-| T-24 | US-16 | Frontend: Loan application form + Backend: save application API | Member D | 🟠 Should Have |
-| T-25 | US-18 | Backend: Year-end interest summary + FRCS reporting module | Member B | 🟠 Should Have |
-| T-26 | US-17/19 | Frontend: Loan products page + TIN update in profile | Member D | 🟢 Could Have |
-| T-27 | — | Integration testing, bug fixes, UAT run-through | All | 🔴 Must Have |
-| T-28 | — | Final Wiki update + submission packaging (`assign1_Grp3.zip`) | Member A | 🔴 Must Have |
+| Task ID | Story | Task | Assignee | Priority | Status |
+|---------|-------|------|----------|----------|--------|
+| T-21 | US-14/15 | Backend: Statement generation API + PDF export (PDFKit) | Nishal | 🔴 Must Have | ⬜ Not Started |
+| T-22 | US-14/15 | Frontend: Statement viewer page + Download PDF button | Sultan | 🔴 Must Have | ⬜ Not Started |
+| T-23 | US-13 | Backend: Scheduled bill payment cron job (node-cron) | Shyna | 🟠 Should Have | ⬜ Not Started |
+| T-24 | US-13 | Frontend: Schedule payment form + manage scheduled payments | Sultan | 🟠 Should Have | ⬜ Not Started |
+| T-25 | US-07/08 | Backend: Monthly fee deduction + interest rate application scheduled jobs | Nishal | 🟠 Should Have | ⬜ Not Started |
+| T-26 | US-18 | Backend: Year-end interest summary + FRCS reporting module | Shyna | 🟠 Should Have | ⬜ Not Started |
+| T-27 | US-17/19 | Frontend: TIN update in profile settings | Sultan | 🟢 Could Have | ⬜ Not Started |
+| T-28 | — | Integration testing, bug fixes, UAT run-through | All | 🔴 Must Have | ⬜ Not Started |
+| T-29 | — | Final Wiki update + submission packaging (`assign1_Grp3.zip`) | Sanjeet | 🔴 Must Have | ⬜ Not Started |
 
 ### Sprint 3 Definition of Done
 - [ ] Bank statements viewable and downloadable as PDF
@@ -128,4 +136,4 @@ These items are deferred to future assignments:
 
 ---
 
-*Last updated: March 2026*
+*Last updated: 08 March 2026 — Sprint 1 complete, Sprint 2 in progress*

@@ -93,7 +93,7 @@ Recommended: **PostgreSQL** or **MySQL** with an ORM (Sequelize / Prisma / Hiber
 
 | Table | Key Columns |
 |-------|------------|
-| `users` | id, full_name, email, password_hash, phone, tin, is_resident, created_at |
+| `users` | id, full_name, email *(unique)*, password_hash, phone, tin *(unique — residents only)*, is_resident, created_at |
 | `accounts` | id, user_id (FK), account_type, balance, account_number, interest_rate |
 | `transactions` | id, from_account_id, to_account_id, amount, type, status, created_at |
 | `scheduled_payments` | id, account_id, biller_code, amount, frequency, next_run_date, status |
