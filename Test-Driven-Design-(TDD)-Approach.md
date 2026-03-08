@@ -15,54 +15,54 @@ TDD is a core Agile/XP practice covered in the CS415 Lecture 2 materials. Rather
 
 ## Our TDD Position
 
-> **Full strict TDD on a 3-week project with 4 members is not practical. Selective TDD on critical business logic is both achievable and responsible.**
+> **Full strict TDD on a 3-week project with 4 members is not practical. We write tests after implementing service methods to keep development moving, while still ensuring critical business logic is covered.**
 
-This is not cutting corners — it reflects how professional development teams apply TDD in constrained environments. The Agile Manifesto values **working software** and **responding to change**.
+This is not cutting corners — it reflects how professional development teams apply testing in constrained environments. The Agile Manifesto values **working software** and **responding to change**.
 
-### Where We Apply TDD (Write test first)
+### Where We Write Unit Tests (After implementation)
 
-These areas involve money, security, or irreversible actions. Getting them wrong has serious consequences.
+These areas involve money, security, or irreversible actions. Tests are written immediately after the service method is implemented.
 
-| Area | Why TDD |
+| Area | Why Test |
 |------|---------|
 | `TransferService` — balance checks, debit/credit logic | Money must never be lost or duplicated |
 | `AuthService` — password hashing, JWT generation, OTP expiry | Security failures are critical |
 | `AccountService` — $2.50 fee deduction, interest calculation | Financial rules must be exact |
 | `TaxService` — resident vs non-resident withholding rate | Regulatory compliance |
 
-### Where We Write Tests After (Test alongside or after)
+### Where We Test Manually or Skip Unit Tests
 
-These areas are harder to test before the structure exists, or carry lower risk.
+These areas carry lower risk or are impractical to unit test in this project scope.
 
 | Area | Reason |
 |------|--------|
-| Controllers / route handlers | Depend on HTTP wiring — integration tests are more appropriate |
-| Frontend UI | Visual/interactive — manual testing is sufficient for this project scope |
+| Controllers / route handlers | Depend on HTTP wiring — verified via Postman |
+| Frontend UI | Visual/interactive — manual testing is sufficient |
 | PDF generation, SMS mock | Output-based, verified by inspection |
 | Scheduled jobs | Tested by triggering manually and verifying DB state |
 
 ---
 
-## The TDD Cycle — Red, Green, Refactor
+## Our Testing Cycle — Implement, Test, Refactor
 
-Every piece of critical logic follows this loop:
+Every piece of critical service logic follows this loop:
 
 ```
-🔴 RED      → Write a test that FAILS (the feature does not exist yet)
-🟢 GREEN    → Write the minimum code to make the test PASS
-🔵 REFACTOR → Clean up the code without breaking the test
-              then repeat
+🟢 IMPLEMENT → Write the service method
+🔴 TEST      → Write tests that verify all key paths (success + error cases)
+🔵 REFACTOR  → Clean up the code without breaking the tests
+               then repeat
 ```
 
 **Example — TransferService insufficient funds check:**
 
 ```
-RED:       test("should throw INSUFFICIENT_FUNDS if balance < amount") → FAILS
-GREEN:     add balance check to transfer() → test PASSES
+IMPLEMENT: add balance check to transfer()
+TEST:      test("should throw INSUFFICIENT_FUNDS if balance < amount") → PASSES
 REFACTOR:  extract check into validateSufficientBalance() helper
 ```
 
-This ensures the code only exists because a test required it — no dead code, no untested paths.
+This ensures all critical paths are covered by tests before the feature is merged.
 
 ---
 
@@ -81,7 +81,7 @@ Add to `package.json`:
 ```json
 {
   "scripts": {
-    "test": "jest --coverage",
+    "test": "jest",
     "test:watch": "jest --watch"
   }
 }
@@ -101,12 +101,12 @@ backend/
 │   └── AccountService.js
 ├── tests/
 │   ├── services/
-│   │   ├── TransferService.test.js    ← unit tests (TDD — written first)
-│   │   ├── AuthService.test.js        ← unit tests (TDD — written first)
-│   │   └── AccountService.test.js     ← unit tests (TDD — written first)
+│   │   ├── TransferService.test.js    ← unit tests (written after implementation)
+│   │   ├── AuthService.test.js        ← unit tests (written after implementation)
+│   │   └── AccountService.test.js     ← unit tests (written after implementation)
 │   └── routes/
-│       ├── auth.routes.test.js        ← integration tests (written alongside)
-│       └── transfer.routes.test.js    ← integration tests (written alongside)
+│       ├── auth.routes.test.js        ← integration tests (verified via Postman)
+│       └── transfer.routes.test.js    ← integration tests (verified via Postman)
 ```
 
 ---
@@ -277,20 +277,9 @@ All tests must be **green** before a pull request is merged. If a test breaks, t
 
 ---
 
-## What Counts as "Done" (Test Coverage Targets)
+## What Counts as "Done"
 
-For Assignment 1, we target the following coverage on the service layer:
-
-| Service | Target Coverage |
-|---------|----------------|
-| `TransferService` | ≥ 90% |
-| `AuthService` | ≥ 85% |
-| `AccountService` | ≥ 80% |
-| `TaxService` | ≥ 70% |
-| Controllers / Routes | Integration tests only |
-| Frontend | Manual testing |
-
-Coverage reports are generated with `npm test -- --coverage` (Jest).
+A service is considered tested when all key paths are covered by passing tests — success cases, error cases, and edge cases as listed in the test case tables above. Tests must pass before the feature branch is merged into `dev`.
 
 ---
 
