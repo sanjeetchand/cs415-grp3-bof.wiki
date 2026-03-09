@@ -235,4 +235,11 @@ Internal-only tables (`otp_tokens`) retain integer PKs.
 - Node-generated UUID (`uuid` npm package) — rejected in favour of
   letting PostgreSQL own ID generation
 
+---
+## 🔗 Related Wiki Pages
+
+- [Design Patterns and Error Handling](Design-Patterns-and-Error-Handling) — Design Patterns, Project Structure & Error Handling
+- [Test Driven Design (TDD) Approach](Test-Driven-Design-(TDD)-Approach) — TDD Approach & Testing Strategy
+
+---
 *Last updated: March 2026*
