@@ -18,12 +18,12 @@
 
 > Covers user registration, login, logout, and OTP verification for high-value transactions.
 
-| ID | User Story | Priority | Sprint |
-|----|-----------|----------|--------|
-| US-01 | As a customer, I want to register an account with my personal details so that I can access online banking services. | 🔴 Must Have | Sprint 1 |
-| US-02 | As a customer, I want to log in with my credentials so that I can securely access my account. | 🔴 Must Have | Sprint 1 |
-| US-03 | As a customer, I want to receive an OTP via SMS before high-value transactions so that my account is protected from unauthorized transfers. | 🔴 Must Have | Sprint 2 |
-| US-04 | As a customer, I want to log out of my session so that my account is secure when I am done. | 🔴 Must Have | Sprint 1 |
+| ID | User Story | Priority | Sprint | Status |
+|----|-----------|----------|--------|--------|
+| US-01 | As a customer, I want to register an account with my personal details so that I can access online banking services. | 🔴 Must Have | Sprint 1 | ✅ Done |
+| US-02 | As a customer, I want to log in with my credentials so that I can securely access my account. | 🔴 Must Have | Sprint 1 | ✅ Done |
+| US-03 | As a customer, I want to receive an OTP via SMS before high-value transactions so that my account is protected from unauthorized transfers. | 🔴 Must Have | Sprint 2 | 🔄 In Progress |
+| US-04 | As a customer, I want to log out of my session so that my account is secure when I am done. | 🔴 Must Have | Sprint 1 | ✅ Done |
 
 ### Acceptance Criteria — Epic 1
 
@@ -56,12 +56,12 @@
 
 > Covers opening accounts, viewing balances, applying monthly fees, and calculating interest.
 
-| ID | User Story | Priority | Sprint |
-|----|-----------|----------|--------|
-| US-05 | As a customer, I want to view my account balance and account details so that I can track my finances. | 🔴 Must Have | Sprint 2 |
-| US-06 | As a customer, I want to open a Simple Access or Savings account so that I can choose the account type that suits my needs. | 🔴 Must Have | Sprint 2 |
-| US-07 | As a bank admin, I want the system to automatically charge $2.50/month to Simple Access accounts so that maintenance fees are collected without manual intervention. | 🟠 Should Have | Sprint 3 |
-| US-08 | As a bank admin, I want the system to apply the Reserve Bank of Fiji variable interest rate to Savings accounts so that interest is accurately calculated. | 🟠 Should Have | Sprint 3 |
+| ID | User Story | Priority | Sprint | Status |
+|----|-----------|----------|--------|--------|
+| US-05 | As a customer, I want to view my account balance and account details so that I can track my finances. | 🔴 Must Have | Sprint 2 | 🔄 In Progress |
+| US-06 | As a customer, I want to open a Simple Access or Savings account so that I can choose the account type that suits my needs. | 🔴 Must Have | Sprint 2 | 🔄 In Progress |
+| US-07 | As a bank admin, I want the system to automatically charge $2.50/month to Simple Access accounts so that maintenance fees are collected without manual intervention. | 🟠 Should Have | Sprint 3 | ⬜ Not Started |
+| US-08 | As a bank admin, I want the system to apply the Reserve Bank of Fiji variable interest rate to Savings accounts so that interest is accurately calculated. | 🟠 Should Have | Sprint 3 | ⬜ Not Started |
 
 ### Acceptance Criteria — Epic 2
 
@@ -94,13 +94,13 @@
 
 > Covers money transfers, bill payments (manual and scheduled), transaction history, and SMS notifications.
 
-| ID | User Story | Priority | Sprint |
-|----|-----------|----------|--------|
-| US-09 | As a customer, I want to transfer money to another account so that I can send funds easily. | 🔴 Must Have | Sprint 2 |
-| US-10 | As a customer, I want to view my transaction history so that I can track all past transactions. | 🔴 Must Have | Sprint 2 |
-| US-11 | As a customer, I want to receive an SMS notification when money is received so that I am aware of incoming funds. | 🔴 Must Have | Sprint 2 |
-| US-12 | As a customer, I want to pay bills manually so that I can settle utility and service payments. | 🔴 Must Have | Sprint 2 |
-| US-13 | As a customer, I want to schedule automatic bill payments so that recurring bills are paid on time without manual effort. | 🟠 Should Have |  Sprint 3 |
+| ID | User Story | Priority | Sprint | Status |
+|----|-----------|----------|--------|--------|
+| US-09 | As a customer, I want to transfer money to another account so that I can send funds easily. | 🔴 Must Have | Sprint 2 | 🔄 In Progress |
+| US-10 | As a customer, I want to view my transaction history so that I can track all past transactions. | 🔴 Must Have | Sprint 2 | 🔄 In Progress |
+| US-11 | As a customer, I want to receive an SMS notification when money is received so that I am aware of incoming funds. | 🔴 Must Have | Sprint 2 | 🔄 In Progress |
+| US-12 | As a customer, I want to pay bills manually so that I can settle utility and service payments. | 🔴 Must Have | Sprint 2 | 🔄 In Progress |
+| US-13 | As a customer, I want to schedule automatic bill payments so that recurring bills are paid on time without manual effort. | 🟠 Should Have | Sprint 3 | ⬜ Not Started |
 
 ### Acceptance Criteria — Epic 3
 
@@ -141,10 +141,10 @@
 
 > Customers can view and download their bank statement for any date range.
 
-| ID | User Story | Priority | Sprint |
-|----|-----------|----------|--------|
-| US-14 | As a customer, I want to view my bank statement online so that I can see a summary of my account activity. | 🔴 Must Have | Sprint 3 |
-| US-15 | As a customer, I want to download my bank statement as a PDF so that I have a copy for personal records. | 🔴 Must Have | Sprint 3 |
+| ID | User Story | Priority | Sprint | Status |
+|----|-----------|----------|--------|--------|
+| US-14 | As a customer, I want to view my bank statement online so that I can see a summary of my account activity. | 🔴 Must Have | Sprint 3 | ⬜ Not Started |
+| US-15 | As a customer, I want to download my bank statement as a PDF so that I have a copy for personal records. | 🔴 Must Have | Sprint 3 | ⬜ Not Started |
 
 ### Acceptance Criteria — Epic 4
 
@@ -166,10 +166,10 @@
 
 > Customers can browse loan products and submit applications online.
 
-| ID | User Story | Priority | Sprint |
-|----|-----------|----------|--------|
-| US-16 | As a customer, I want to apply for a bank loan online through an interactive form so that I can access credit without visiting a branch. | 🟠 Should Have | Sprint 3 |
-| US-17 | As a customer, I want to view available loan products and interest rates so that I can compare options before applying. | 🟢 Could Have | Sprint 3 |
+| ID | User Story | Priority | Sprint | Status |
+|----|-----------|----------|--------|--------|
+| US-16 | As a customer, I want to apply for a bank loan online through an interactive form so that I can access credit without visiting a branch. | 🟠 Should Have | Sprint 3 | ⬜ Not Started |
+| US-17 | As a customer, I want to view available loan products and interest rates so that I can compare options before applying. | 🟢 Could Have | Sprint 3 | ⬜ Not Started |
 
 ### Acceptance Criteria — Epic 5
 
@@ -190,10 +190,10 @@
 
 > Year-end tax reporting to Fiji Revenue & Customs Service, including TIN management and withholding tax.
 
-| ID | User Story | Priority | Sprint |
-|----|-----------|----------|--------|
-| US-18 | As a bank admin, I want the system to generate year-end interest summaries and send them to FRCS so that tax reporting obligations are met. | 🟠 Should Have | Sprint 3 |
-| US-19 | As a customer, I want to provide or update my TIN so that the correct tax rate is applied to my interest earnings. | 🟢 Could Have |Sprint 3 |
+| ID | User Story | Priority | Sprint | Status |
+|----|-----------|----------|--------|--------|
+| US-18 | As a bank admin, I want the system to generate year-end interest summaries and send them to FRCS so that tax reporting obligations are met. | 🟠 Should Have | Sprint 3 | ⬜ Not Started |
+| US-19 | As a customer, I want to provide or update my TIN so that the correct tax rate is applied to my interest earnings. | 🟢 Could Have | Sprint 3 | ⬜ Not Started |
 
 ### Acceptance Criteria — Epic 6
 
