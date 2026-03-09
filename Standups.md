@@ -40,7 +40,7 @@
 
 | Member | What I did yesterday | What I'm doing today | Blockers |
 |--------|---------------------|---------------------|---------|
-| Sanjeet (PM) | Reviewed Sprint 1 PRs, merged login/logout frontend | Starting Accounts & Loans backend API (LoanService + LoanController + routes), updating wiki standup notes | None |
+| Sanjeet (PM) | Reviewed Sprint 1 PRs, merged login/logout frontend | Starting Accounts backend API (LoanService + LoanController + routes), updating wiki standup notes | None |
 | Shyna (Backend 1) | Completed Sprint 1 tasks (register API, DB schema) | Starting OTP endpoints (`/api/auth/otp/send` and `/api/auth/otp/verify`) — top priority as others are blocked on it | None |
 | Nishal (Backend 2) | Completed login/logout backend in Sprint 1 | Starting Transfer API (TransferService with atomic DB transaction, no OTP gate yet until T-12 is merged) | Blocked on OTP endpoints for the >$500 gate — building base transfer flow first |
 | Sultan (Frontend) | Completed login, logout and registration pages in Sprint 1 | Starting dashboard account view and account creation dialog | Blocked on Accounts API (T-09) for balance/account data — building shell UI first |
