@@ -11,7 +11,7 @@ The system follows a strict **client-server separation**. The frontend is a comp
 ```
 ┌─────────────────────────────────────────────────────┐
 │                  CLIENT LAYER                        │
-│    Web Browser (React / Vue / HTML+JS / Mobile)      │
+│    Web Browser (React Vite Web App / Mobile)      │
 │  Login | Dashboard | Transfers | Statements | Loans  │
 └──────────────────────┬──────────────────────────────┘
                        │ HTTPS · JSON · JWT Bearer Token
