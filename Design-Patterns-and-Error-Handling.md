@@ -408,8 +408,7 @@ orphaned DB rows.
 ## 🔗 Related Wiki Pages
 
 - [Architecture](Architecture) — System layers, REST endpoints, tech stack
-- [Conflicting Requirements](Conflicting-Requirements) — Trade-off decisions
-- [Sprint Plan](Sprint-Plan) — Task assignments per sprint
+- [Test Driven Design (TDD) Approach](Test-Driven-Design-(TDD)-Approach) — TDD Approach & Testing Strategy
 
 ---
 
