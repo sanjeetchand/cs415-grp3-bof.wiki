@@ -300,8 +300,6 @@ Implementing TDD directly supports the following marking rubric areas:
 
 - [Architecture](Architecture) — System layers and REST endpoint reference
 - [Design Patterns & Error Handling](Design-Patterns-and-Error-Handling) — AppError class, global error handler
-- [Sprint Plan](Sprint-Plan) — Test tasks are included in sprint story points
-- [User Stories](User-Stories) — Acceptance criteria become the basis of test assertions
 
 ---
 
