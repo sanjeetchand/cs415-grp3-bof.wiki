@@ -180,8 +180,8 @@ Recommended: **PostgreSQL** or **MySQL** with an ORM (Sequelize / Prisma / Hiber
 ### Why Client-Server Separation?
 The web frontend will be **replaced by a mobile app** in a later assignment. By keeping the frontend completely separate and having the backend expose only REST APIs, the mobile client can reuse the entire backend unchanged.
 
-### Why JWT over Sessions?
-JWT tokens are stateless — the server doesn't need to store session data. This makes the backend more scalable and simpler to test with Postman.
+### Why JWT and Sessions?
+JWT (JSON Web Tokens) are stateless — will be used by the mobile app in future, sessions with http cookie are more secure to store in the browser instead of JWT.
 
 ### Why ORM over Raw SQL?
 Using an ORM (Sequelize, Prisma, etc.) means the database engine can be swapped (SQLite for dev → PostgreSQL for production) without rewriting business logic.
