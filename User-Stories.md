@@ -72,25 +72,35 @@
 
 **US-06 Open Account**
 - [ ] Both account types available with clear descriptions
-- [ ] Simple Access shows $2.50/month fee notice
-- [ ] Savings shows current variable interest rate
+- [ ] Simple Access shows $2.50/month fee notice and $500.00 opening balance
+- [ ] Savings shows current variable interest rate and $100.00 opening balance
+- [ ] Maximum one account per type per customer enforced
 - [ ] Account created via `POST /api/accounts/create`
+- [ ] Opening balances applied automatically on creation (Simple Access: $500.00, Savings: $100.00)
+- [ ] See [Account Rules](Account-Rules) for full opening balance assumptions
 
 **US-07 Monthly Fee**
 - [ ] Cron job deducts $2.50 monthly from all Simple Access accounts
+- [ ] First deduction is **pro-rated** for accounts opened mid-month: `$2.50 × (days_remaining / days_in_month)`
+- [ ] `last_fee_deducted_at` updated on each deduction; `NULL` on open → falls back to `created_at` for first period
 - [ ] Transaction record created per deduction
 - [ ] SMS sent to customer on deduction
-- [ ] Accounts below $2.50 are flagged, not overdrawn
+- [ ] Accounts below $2.50 are flagged and skipped, not overdrawn
+- [ ] See [Account Rules](Account-Rules) for full fee calculation details
 
 **US-08 Interest Rate**
 - [ ] Admin updates rate via `PUT /api/accounts/interest-rate`
-- [ ] New rate applies forward only (not retroactively)
-- [ ] Interest credited monthly: `balance × (annual_rate / 12)`
-- [ ] Audit trail of all rate changes maintained
+- [ ] Each rate change stored as a new row in `interest_rate_history` — history never overwritten
+- [ ] New rate applies forward only from its `effective_from` date (not retroactively)
+- [ ] Interest accrues daily: `balance × (annual_rate / 365) × days_in_period`
+- [ ] First accrual period is pro-rated from account open date (`created_at`)
+- [ ] If rate changes mid-period, period is split at each `effective_from` and sub-periods summed
+- [ ] `last_interest_credited_at` updated on each credit; `NULL` on open → falls back to `created_at`
+- [ ] See [Account Rules](Account-Rules) for full accrual calculation details and examples
 
 ---
 
-## Epic 3 — Transactions & Transfers
+## Epic 3 — Payments & Transaction History
 
 > Covers money transfers, bill payments (manual and scheduled), transaction history, and SMS notifications.
 
@@ -165,11 +175,12 @@
 ## Epic 5 — Loan Applications
 
 > Customers can browse loan products and submit applications online.
+> **⚠️ Deferred to Phase 2 — not in scope for Assignment 1.** Core banking features (accounts, transfers, bills, transaction history) take priority.
 
 | ID | User Story | Priority | Sprint | Status |
 |----|-----------|----------|--------|--------|
-| US-16 | As a customer, I want to apply for a bank loan online through an interactive form so that I can access credit without visiting a branch. | 🟠 Should Have | Sprint 3 | ⬜ Not Started |
-| US-17 | As a customer, I want to view available loan products and interest rates so that I can compare options before applying. | 🟢 Could Have | Sprint 3 | ⬜ Not Started |
+| US-16 | As a customer, I want to apply for a bank loan online through an interactive form so that I can access credit without visiting a branch. | 🟠 Should Have | Phase 2 | 🚫 Deferred |
+| US-17 | As a customer, I want to view available loan products and interest rates so that I can compare options before applying. | 🟢 Could Have | Phase 2 | 🚫 Deferred |
 
 ### Acceptance Criteria — Epic 5
 
@@ -212,4 +223,4 @@
 
 ---
 
-*Last updated: March 2026*
+*Last updated: 10 March 2026 — Loans (US-16, US-17) deferred to Phase 2*

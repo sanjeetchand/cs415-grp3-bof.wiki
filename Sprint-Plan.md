@@ -58,9 +58,10 @@
 
 <a name="sprint-2"></a>
 ## Sprint 2 — Core Banking Features (30% of Features)
-**Week 2 | Goal: Accounts, balance, transfers, transaction history, bill payment, SMS**
+**Week 2 | Goal: Account opening, money transfers, bill payment, transaction history**
 
 > Client expects: At least 30% of the total system features working.
+> Sprint 2 is focused on the four core banking conveniences: opening accounts, transferring money, paying bills, and viewing transaction history. Loans are deferred to Phase 2.
 
 | Task ID | Story | Task | Assignee | Priority | Status |
 |---------|-------|------|----------|----------|--------|
@@ -68,21 +69,19 @@
 | T-10 | US-05 | Frontend: Dashboard showing balance, account type, account number + account creation dialog | Sultan | 🔴 Must Have | 🔄 In Progress |
 | T-11 | US-09 | Backend: Money transfer API with balance validation + atomic DB transaction + OTP gate > $500 — TransferService | Nishal | 🔴 Must Have | 🔄 In Progress |
 | T-12 | US-03 | Backend: OTP endpoints `POST /api/auth/otp/send` + `POST /api/auth/otp/verify` + SMS notification | Shyna | 🔴 Must Have | 🔄 In Progress |
-| T-13 | US-10 | Backend: Transaction history API `GET /api/transactions` with filters + Statements API + PDF export | Nishal | 🔴 Must Have | 🔄 In Progress |
-| T-14 | US-10 | Frontend: Transaction history page with date filter + Statements page + PDF download | Sultan | 🔴 Must Have | 🔄 In Progress |
+| T-13 | US-10 | Backend: Transaction history API `GET /api/transactions` with filters | Nishal | 🔴 Must Have | 🔄 In Progress |
+| T-14 | US-10 | Frontend: Transaction history page with date filter | Sultan | 🔴 Must Have | 🔄 In Progress |
 | T-15 | US-09 | Frontend: Money transfer form + OTP verification dialog | Sultan | 🔴 Must Have | 🔄 In Progress |
-| T-16 | US-12 | Backend: Bill payment API `POST /api/transactions/bills/pay` + scheduling endpoints + ScheduledPayment model + cron job | Shyna | 🔴 Must Have | 🔄 In Progress |
+| T-16 | US-12 | Backend: Bill payment API `POST /api/transactions/bills/pay` + ScheduledPayment model | Shyna | 🔴 Must Have | 🔄 In Progress |
 | T-17 | US-12 | Frontend: Bill payment form | Sultan | 🔴 Must Have | 🔄 In Progress |
-| T-18 | US-16/17 | Backend: Loans API — `GET /api/loans/products`, `POST /api/loans/apply`, `GET /api/loans/:id/status` | Sanjeet | 🟠 Should Have | 🔄 In Progress |
-| T-19 | US-16/17 | Frontend: Loans page — products list, apply form, status view | Sultan | 🟠 Should Have | 🔄 In Progress |
-| T-20 | — | Update Wiki: Sprint 2 standup notes, UAT test cases draft, Sprint-Plan status | Sanjeet | 🔴 Must Have | 🔄 In Progress |
+| T-18 | — | Update Wiki: Sprint 2 standup notes, UAT test cases draft, Sprint-Plan status | Sanjeet | 🔴 Must Have | 🔄 In Progress |
 
 ### Sprint 2 Definition of Done
-- [ ] Customers can view their account balance and details
 - [ ] Customers can open a Simple Access or Savings account
-- [ ] Money transfers work with OTP above $500 threshold
-- [ ] Transaction history visible with date filter
-- [ ] Manual bill payment processes correctly
+- [ ] Customers can view their account balance and details on the dashboard
+- [ ] Money transfers work end-to-end, with OTP required above $500
+- [ ] Transaction history visible and filterable by date
+- [ ] Manual bill payment processes correctly with a receipt
 - [ ] SMS notification fires on money received
 - [ ] All Sprint 2 standup notes recorded in Wiki
 
@@ -115,7 +114,6 @@
 - [ ] Bank statements viewable and downloadable as PDF
 - [ ] Scheduled bill payments configured and executing
 - [ ] Monthly fee and interest jobs running
-- [ ] Loan application form working end-to-end
 - [ ] FRCS year-end summary generated (mocked)
 - [ ] All UAT test cases executed and passed
 - [ ] Final Wiki fully updated
@@ -123,17 +121,19 @@
 
 ---
 
-## Backlog (Not Planned for Assignment 1)
+## Backlog (Deferred — Not in Assignment 1)
 
-These items are deferred to future assignments:
+These items are out of scope for this assignment and deferred to Phase 2:
 
 | Item | Reason |
 |------|--------|
+| Loan application form (US-16) | Deferred to Phase 2 — core banking flows (accounts, transfers, bills) take priority |
+| Loan products page (US-17) | Deferred to Phase 2 along with full loan workflow |
+| Loan approval workflow (internal) | Out of scope — BoF processes internally |
 | Mobile App frontend | Explicitly a future assignment deliverable |
 | Real FRCS API integration | FRCS mocked in Assign 1 |
 | Admin dashboard UI | Backend admin endpoints sufficient for Assign 1 |
-| Loan approval workflow | Out of scope — BoF processes internally |
 
 ---
 
-*Last updated: 08 March 2026 — Sprint 1 complete, Sprint 2 in progress*
+*Last updated: 10 March 2026 — Sprint 1 complete, Sprint 2 in progress, loans deferred to Phase 2*

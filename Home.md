@@ -37,6 +37,7 @@ Bank of Fiji (BoF) is a new bank in Fiji seeking to compete with established ban
 | [User Stories](User-Stories) | All 19 user stories organised by epic with acceptance criteria |
 | [Sprint Plan](Sprint-Plan) | 3-sprint task breakdown with assignments and story points |
 | [Architecture](Architecture) | System architecture diagram and REST API endpoint reference |
+| [Account Rules](Account-Rules) | Opening balances, pro-rated fee formula, interest accrual rules and assumptions |
 | [Standups](Standups) | Daily standup meeting notes (updated each session) |
 | [Conflicting Requirements](Conflicting-Requirements) | Identified conflicts and trade-off decisions |
 | [TDD Approach](Test-Driven-Design-(TDD)-Approach) | Testing strategy, tools, test cases by service, code examples |
@@ -56,7 +57,7 @@ Bank of Fiji (BoF) is a new bank in Fiji seeking to compete with established ban
 | Sprint | Week | Goal | Status |
 |--------|------|------|--------|
 | Sprint 1 | Week 1 | Login/logout + project structure | ✅ Done |
-| Sprint 2 | Week 2 | 30% of features (accounts, transfers, history) | 🔄 In Progress |
+| Sprint 2 | Week 2 | 30% of features — account opening, transfers, bill payment, transaction history | 🔄 In Progress |
 | Sprint 3 | Week 3 | Remaining features + polish + demo | ⬜ Not Started |
 
 ---
@@ -71,4 +72,4 @@ Bank of Fiji (BoF) is a new bank in Fiji seeking to compete with established ban
 
 ---
 
-*Last updated: March 2026*
+*Last updated: 10 March 2026*
