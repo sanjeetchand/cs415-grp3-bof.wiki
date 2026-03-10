@@ -28,6 +28,7 @@ These areas involve money, security, or irreversible actions. Tests are written 
 | `TransferService` — balance checks, debit/credit logic | Money must never be lost or duplicated |
 | `AuthService` — password hashing, JWT generation, OTP expiry | Security failures are critical |
 | `AccountService` — $2.50 fee deduction, interest calculation | Financial rules must be exact |
+| `BillerService` — saved biller validation, ownership checks, duplicate prevention | Data integrity and user data isolation |
 | `TaxService` — resident vs non-resident withholding rate | Regulatory compliance |
 
 ### Where We Test Manually or Skip Unit Tests
@@ -96,17 +97,19 @@ Tests mirror the structure of the services they cover:
 ```
 backend/
 ├── services/
-│   ├── TransferService.js
-│   ├── AuthService.js
-│   └── AccountService.js
+│   ├── AuthService.ts
+│   ├── AccountService.ts
+│   ├── BillerService.ts
+│   └── TransferService.ts
 ├── tests/
 │   ├── services/
-│   │   ├── TransferService.test.js    ← unit tests (written after implementation)
-│   │   ├── AuthService.test.js        ← unit tests (written after implementation)
-│   │   └── AccountService.test.js     ← unit tests (written after implementation)
+│   │   ├── AuthService.test.ts        ← unit tests (written after implementation)
+│   │   ├── AccountService.test.ts     ← unit tests (written after implementation)
+│   │   ├── BillerService.test.ts      ← unit tests ✅ complete (15 test cases)
+│   │   └── TransferService.test.ts    ← unit tests (written after implementation)
 │   └── routes/
-│       ├── auth.routes.test.js        ← integration tests (verified via Postman)
-│       └── transfer.routes.test.js    ← integration tests (verified via Postman)
+│       ├── auth.routes.test.ts        ← integration tests (verified via Postman)
+│       └── transfer.routes.test.ts    ← integration tests (verified via Postman)
 ```
 
 ---
@@ -175,6 +178,28 @@ The following are the minimum required test cases for each critical service.
 | AC3 | Savings interest calculation | Correct amount based on current RBF rate |
 | AC4 | Interest rate update (forward only) | New rate applies from change date, not retroactively |
 | AC5 | Account balance retrieval | Returns correct current balance |
+
+---
+
+### BillerService
+
+| # | Test Description | Expected Result |
+|---|-----------------|----------------|
+| B1 | `getBillers()` returns the static list | Returns array containing WAF and EFL |
+| B2 | `getSavedBillers()` for user with no saved billers | Returns empty array |
+| B3 | `getSavedBillers()` enriches rows with biller name and category | Returns rows with `biller_name` and `biller_category` fields |
+| B4 | `getSavedBillers()` queries by user_id | `findAll` called with correct `where: { user_id }` |
+| B5 | `addSavedBiller()` with unknown biller code | Throw `INVALID_BILLER` (400) |
+| B6 | `addSavedBiller()` with empty account reference | Throw `MISSING_ACCOUNT_REFERENCE` (400) |
+| B7 | `addSavedBiller()` with whitespace-only reference | Throw `MISSING_ACCOUNT_REFERENCE` (400) |
+| B8 | `addSavedBiller()` with valid data | Returns enriched saved biller object |
+| B9 | `addSavedBiller()` trims whitespace from reference and nickname | `create` called with trimmed values |
+| B10 | `addSavedBiller()` with no nickname | `create` called with `nickname: null` |
+| B11 | `addSavedBiller()` when biller+reference already saved | Throw `BILLER_ALREADY_SAVED` (409) |
+| B12 | `addSavedBiller()` on unexpected DB error | Error re-thrown as-is |
+| B13 | `removeSavedBiller()` for own biller | Calls `destroy()` on the record |
+| B14 | `removeSavedBiller()` for non-existent id | Throw `SAVED_BILLER_NOT_FOUND` (404) |
+| B15 | `removeSavedBiller()` for another user's biller | Throw `SAVED_BILLER_NOT_FOUND` (404) — ownership enforced |
 
 ---
 
@@ -303,4 +328,4 @@ Implementing TDD directly supports the following marking rubric areas:
 
 ---
 
-*Last updated: March 2026 | Group 3*
+*Last updated: 11 March 2026 — Added BillerService test cases (B1–B15)*

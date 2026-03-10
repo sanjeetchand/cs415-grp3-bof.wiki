@@ -12,7 +12,7 @@ The system follows a strict **client-server separation**. The frontend is a comp
 ┌─────────────────────────────────────────────────────┐
 │                  CLIENT LAYER                        │
 │    Web Browser (React Vite Web App / Mobile)      │
-│  Login | Dashboard | Transfers | Statements | Loans  │
+│  Login | Dashboard | Bills | Transfers | Statements | Loans  │
 └──────────────────────┬──────────────────────────────┘
                        │ HTTPS · JSON · JWT Bearer Token
 ┌──────────────────────▼──────────────────────────────┐
@@ -22,20 +22,22 @@ The system follows a strict **client-server separation**. The frontend is a comp
                        │ Validated Request
 ┌──────────────────────▼──────────────────────────────┐
 │            REST API CONTROLLERS LAYER                │
-│  AuthController | AccountController | TxController   │
-│  StatementController | LoanController | TaxController│
+│  AuthController | AccountController | BillerController │
+│  TxController | StatementController | LoanController  │
+│  TaxController                                        │
 └──────────────────────┬──────────────────────────────┘
                        │ Business Logic Call
 ┌──────────────────────▼──────────────────────────────┐
 │           BUSINESS LOGIC / SERVICE LAYER             │
-│  AuthService | AccountService | TransferService      │
-│  NotificationService | PDFService | TaxService       │
+│  AuthService | AccountService | BillerService        │
+│  TransferService | NotificationService | PDFService  │
+│  TaxService                                          │
 └──────────────────────┬──────────────────────────────┘
                        │ SQL / ORM Queries
 ┌──────────────────────▼──────────────────────────────┐
 │                   DATA LAYER                         │
-│  users | accounts | transactions | scheduled_payments│
-│  loans | otp_tokens                                  │
+│  users | accounts | transactions | scheduled_payments │
+│  loans | otp_tokens | user_billers                   │
 └──────────────────────┬──────────────────────────────┘
                        │ External API Calls
 ┌──────────────────────▼──────────────────────────────┐
@@ -71,6 +73,7 @@ Each controller handles one domain. Controllers receive validated requests, call
 |-----------|-----------|-----------------|
 | AuthController | `/api/auth` | Register, login, logout, OTP send/verify |
 | AccountController | `/api/accounts` | List accounts, create account, view balance, update interest rate |
+| BillerController | `/api/billers` | List supported providers, manage user's saved billers |
 | TransactionController | `/api/transactions` | Transfer money, transaction history, bill pay, scheduled payments |
 | StatementController | `/api/statements` | JSON statement, PDF statement |
 | LoanController | `/api/loans` | Loan products, apply for loan, check status |
@@ -83,6 +86,7 @@ Business rules live here — never in controllers.
 |---------|---------------------|
 | AuthService | bcrypt password hashing, JWT generation/validation, OTP generation |
 | AccountService | Account creation rules, interest calculation, $2.50 fee deduction |
+| BillerService | Return static biller list; manage user's saved billers (add/remove with ownership check) |
 | TransferService | Atomic debit/credit, OTP threshold check, scheduler management |
 | NotificationService | SMS dispatch via Twilio or mock; async queue |
 | PDFService | Bank statement PDF generation using PDFKit |
@@ -99,6 +103,7 @@ Recommended: **PostgreSQL** or **MySQL** with an ORM (Sequelize / Prisma / Hiber
 | `scheduled_payments` | id, account_id, biller_code, amount, frequency, next_run_date, status |
 | `loans` | id, user_id, loan_type, amount_requested, duration_months, status, applied_at |
 | `otp_tokens` | id, user_id, otp_code, expires_at, is_used |
+| `user_billers` | id, user_id (FK), biller_code (WAF/EFL), account_reference, nickname; unique on (user_id, biller_code, account_reference) |
 
 ### 6. External Services
 | Service | Purpose | Dev Approach |
@@ -127,6 +132,14 @@ Recommended: **PostgreSQL** or **MySQL** with an ORM (Sequelize / Prisma / Hiber
 | POST | `/api/accounts/create` | Open a new account | Yes |
 | GET | `/api/accounts/:id/balance` | Get account balance | Yes |
 | PUT | `/api/accounts/interest-rate` | Update savings interest rate | Admin only |
+
+### Billers — `/api/billers`
+| Method | Endpoint | Description | Auth Required |
+|--------|---------|-------------|--------------|
+| GET | `/api/billers` | Get list of all supported bill providers (WAF, EFL) | No |
+| GET | `/api/billers/saved` | Get the authenticated user's saved billers | Yes |
+| POST | `/api/billers/saved` | Save a biller to the user's portal | Yes |
+| DELETE | `/api/billers/saved/:id` | Remove a saved biller from the user's portal | Yes |
 
 ### Transactions — `/api/transactions`
 | Method | Endpoint | Description | Auth Required |
@@ -242,4 +255,4 @@ Internal-only tables (`otp_tokens`) retain integer PKs.
 - [Test Driven Design (TDD) Approach](Test-Driven-Design-(TDD)-Approach) — TDD Approach & Testing Strategy
 
 ---
-*Last updated: March 2026*
+*Last updated: 11 March 2026 — Added BillerController, BillerService, user_billers table, and /api/billers endpoint reference*

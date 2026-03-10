@@ -65,16 +65,18 @@
 
 | Task ID | Story | Task | Assignee | Priority | Status |
 |---------|-------|------|----------|----------|--------|
-| T-09 | US-05/06 | Backend: Account creation API + account type selection (Simple/Savings) — AccountService + AccountController + routes | Shyna | 🔴 Must Have | 🔄 In Progress |
-| T-10 | US-05 | Frontend: Dashboard showing balance, account type, account number + account creation dialog | Sultan | 🔴 Must Have | 🔄 In Progress |
+| T-09 | US-05/06 | Backend: Account creation API + account type selection (Simple/Savings) — AccountService + AccountController + routes | Shyna | 🔴 Must Have | ✅ Done |
+| T-10 | US-05 | Frontend: Dashboard showing balance, account type, account number + account creation dialog | Sultan | 🔴 Must Have | ✅ Done |
 | T-11 | US-09 | Backend: Money transfer API with balance validation + atomic DB transaction + OTP gate > $500 — TransferService | Nishal | 🔴 Must Have | 🔄 In Progress |
 | T-12 | US-03 | Backend: OTP endpoints `POST /api/auth/otp/send` + `POST /api/auth/otp/verify` + SMS notification | Shyna | 🔴 Must Have | 🔄 In Progress |
 | T-13 | US-10 | Backend: Transaction history API `GET /api/transactions` with filters | Nishal | 🔴 Must Have | 🔄 In Progress |
 | T-14 | US-10 | Frontend: Transaction history page with date filter | Sultan | 🔴 Must Have | 🔄 In Progress |
 | T-15 | US-09 | Frontend: Money transfer form + OTP verification dialog | Sultan | 🔴 Must Have | 🔄 In Progress |
-| T-16 | US-12 | Backend: Bill payment API `POST /api/transactions/bills/pay` + ScheduledPayment model | Shyna | 🔴 Must Have | 🔄 In Progress |
-| T-17 | US-12 | Frontend: Bill payment form | Sultan | 🔴 Must Have | 🔄 In Progress |
-| T-18 | — | Update Wiki: Sprint 2 standup notes, UAT test cases draft, Sprint-Plan status | Sanjeet | 🔴 Must Have | 🔄 In Progress |
+| T-16 | US-12 | Backend: Saved billers management — BillerService + BillerController + `/api/billers` routes + `user_billers` table | Sanjeet | 🔴 Must Have | ✅ Done |
+| T-17 | US-12 | Frontend: Bills page — view/add/remove saved billers with confirmation dialog | Sanjeet | 🔴 Must Have | ✅ Done |
+| T-18 | US-12 | Backend: Bill payment API `POST /api/transactions/bills/pay` + ScheduledPayment model | Shyna | 🔴 Must Have | 🔄 In Progress |
+| T-19 | US-12 | Frontend: Bill payment form (pay from saved billers) | Sultan | 🔴 Must Have | 🔄 In Progress |
+| T-20 | — | Update Wiki: Sprint 2 standup notes, UAT test cases draft, Sprint-Plan status | Sanjeet | 🔴 Must Have | 🔄 In Progress |
 
 ### Sprint 2 Definition of Done
 - [ ] Customers can open a Simple Access or Savings account
@@ -136,4 +138,4 @@ These items are out of scope for this assignment and deferred to Phase 2:
 
 ---
 
-*Last updated: 10 March 2026 — Sprint 1 complete, Sprint 2 in progress, loans deferred to Phase 2*
+*Last updated: 11 March 2026 — T-09/T-10 complete (accounts API + dashboard); T-16/T-17 complete (saved billers management); T-18/T-19 added for bill payment*
