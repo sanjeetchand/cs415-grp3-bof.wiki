@@ -53,8 +53,8 @@ The system follows a strict **client-server separation**. The frontend is a comp
 ### 1. Client Layer (Frontend)
 - Runs entirely in the browser — separate from the backend
 - Communicates with backend via `axios` HTTP calls
-- Stores JWT token in memory or sessionStorage
-- Sends token as `Authorization: Bearer <token>` header on every request
+- JWT is stored in an `HttpOnly` cookie (set by the server on login) — never in `localStorage`
+- Web clients rely on the cookie; mobile clients may use `Authorization: Bearer <token>` header (middleware accepts both)
 - **Key constraint:** No direct database access — everything goes through the API
 
 ### 2. API Gateway / Middleware Layer
@@ -87,6 +87,7 @@ Business rules live here — never in controllers.
 | AuthService | bcrypt password hashing, JWT generation/validation, OTP generation |
 | AccountService | Account creation rules, interest calculation, $2.50 fee deduction |
 | BillerService | Return static biller list; manage user's saved billers (add/remove with ownership check) |
+| BillPaymentService | Validate saved biller ownership, enforce Simple Access account restriction, atomic debit + transaction record, optional user description |
 | TransferService | Atomic debit/credit, OTP threshold check, scheduler management |
 | NotificationService | SMS dispatch via Twilio or mock; async queue |
 | PDFService | Bank statement PDF generation using PDFKit |
@@ -146,7 +147,7 @@ Recommended: **PostgreSQL** or **MySQL** with an ORM (Sequelize / Prisma / Hiber
 |--------|---------|-------------|--------------|
 | GET | `/api/transactions` | Get transaction history | Yes |
 | POST | `/api/transactions/transfer` | Transfer money to another account | Yes |
-| POST | `/api/transactions/bills/pay` | Manual bill payment | Yes |
+| POST | `/api/transactions/bills/pay` | Manual bill payment (requires saved biller + Simple Access account) | Yes |
 | POST | `/api/transactions/bills/schedule` | Create scheduled auto-payment | Yes |
 | DELETE | `/api/transactions/bills/schedule/:id` | Cancel scheduled payment | Yes |
 
@@ -255,4 +256,13 @@ Internal-only tables (`otp_tokens`) retain integer PKs.
 - [Test Driven Design (TDD) Approach](Test-Driven-Design-(TDD)-Approach) — TDD Approach & Testing Strategy
 
 ---
-*Last updated: 11 March 2026 — Added BillerController, BillerService, user_billers table, and /api/billers endpoint reference*
+
+## API Documentation (Swagger)
+
+Interactive API docs are available at `http://localhost:3002/api-docs` when the backend is running.
+
+The Swagger server base URL is `http://localhost:3002/api`. All JSDoc path strings in route files are written without the `/api` prefix (e.g. `/accounts`, `/transactions/transfer`) — the base URL supplies it. Authentication uses `cookieAuth` (HttpOnly cookie named `token`).
+
+---
+
+*Last updated: 13 March 2026 — Added BillPaymentService; bill payments require a saved biller and a Simple Access account; fixed Swagger server base URL to include /api prefix; fixed Sequelize DECIMAL type coercion in balance checks*

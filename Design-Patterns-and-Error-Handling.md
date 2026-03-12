@@ -237,6 +237,31 @@ const transfer = async (fromId, toId, amount) => {
 
 ---
 
+### Sequelize DECIMAL Type — Always Coerce to Number
+
+PostgreSQL `DECIMAL`/`NUMERIC` columns are returned by Sequelize as **strings** (e.g. `"1000.50"`), not JavaScript numbers. Comparing a string against a number using `<` or `>` can silently produce wrong results due to JavaScript's type coercion rules, bypassing balance checks and causing 500 errors from the database layer.
+
+**Rule:** Always convert a Sequelize balance field to a `Number` before any comparison or arithmetic. Use a single named variable and reuse it:
+
+```typescript
+// services/BillPaymentService.ts — CORRECT pattern
+const currentBalance = Number(account.balance);
+
+if (currentBalance < input.amount) {
+  throw new AppError(
+    `Insufficient balance. Required: $${input.amount.toFixed(2)}, Available: $${currentBalance.toFixed(2)}`,
+    422,
+    'INSUFFICIENT_BALANCE'
+  );
+}
+
+const newBalance = currentBalance - input.amount;
+```
+
+**Why this matters:** `"50.00" < 150` in JavaScript performs a numeric coercion and evaluates to `true` — which looks correct. But `"50.00" < "150"` (string vs string) evaluates to `false` because `"5"` > `"1"` lexicographically. If both values end up as strings (e.g. from two Sequelize fields), the check silently passes and the database receives a negative balance — causing either a constraint violation (500) or corrupt data.
+
+---
+
 ### Consistent API Response Format
 
 Every single API response — success or failure — follows the same JSON shape. The frontend always knows what to expect:
@@ -397,6 +422,7 @@ orphaned DB rows.
 | Central catch-all | Global `errorHandler` middleware in `app.ts` |
 | Stack traces | Logged server-side only — never sent to client |
 | Money operations | Database transactions with automatic rollback |
+| Sequelize DECIMAL fields | Always coerce with `Number()` before comparison or arithmetic — raw string comparison silently bypasses balance checks |
 | Auth failures | Always `401` with `"Invalid credentials."` — never reveal which field |
 | JWT storage | HttpOnly cookie — never `localStorage`, immune to XSS token theft |
 | Validation errors | `400` with specific field guidance (`"Amount must be > 0"`) |

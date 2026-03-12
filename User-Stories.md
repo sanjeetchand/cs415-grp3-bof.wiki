@@ -133,10 +133,14 @@
 - [ ] Async — does not block API response
 
 **US-12 Manual Bill Payment**
-- [ ] Accepts biller code, account reference, amount
-- [ ] Balance validated before processing
-- [ ] Receipt with reference number generated
-- [ ] Recorded as "Bill Payment" in history
+- [x] Payment requires a saved biller — user selects from their saved biller list (`/api/billers/saved`)
+- [x] Payment can only be made from a Simple Access account — savings accounts are rejected
+- [x] Accepts `account_id`, `saved_biller_id`, `amount`, and optional `description`
+- [x] Balance validated before processing
+- [x] Receipt with reference number generated (`BIL-YYYYMMDD-XXXXX`)
+- [x] Recorded as `bill_payment` type in transaction history with `from_account_id` captured
+- [x] Optional description stored on the transaction (e.g. "July Electricity Bill") — falls back to auto-generated if omitted
+- [x] SMS notification sent to customer after successful payment (non-blocking)
 
 **US-13 Scheduled Payments**
 - [ ] Accepts biller code, amount, start date, frequency
