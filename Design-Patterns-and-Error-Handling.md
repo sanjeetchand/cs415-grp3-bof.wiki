@@ -412,6 +412,76 @@ orphaned DB rows.
 
 ---
 
+### OTP Transfer Verification — Two-Step Flow
+
+Transfers above **$500** require OTP verification. This is a deliberate two-step process enforced on both the frontend and backend independently — the backend will reject any >$500 transfer without a valid OTP regardless of what the frontend does.
+
+#### Backend enforcement (`TransferService`)
+
+```
+1. Receive transfer request
+2. If amount > $500 AND no otpCode provided → throw OTP_REQUIRED (403)
+3. If amount > $500 AND otpCode provided → call verifyOtpForPurpose(userId, 'TRANSFER', otpCode)
+     OTP not found or already used → OTP_NOT_FOUND (400)
+     OTP expired              → OTP_EXPIRED (400)
+     Wrong code               → OTP_INVALID (400), attempt count incremented
+     Too many wrong attempts  → OTP_MAX_ATTEMPTS (429)
+4. OTP verified → open DB transaction and execute debit + credit atomically
+```
+
+OTP verification happens **before** the DB transaction opens. This prevents any DB state from being partially changed before authentication is confirmed.
+
+#### Frontend flow (`TransferPage`)
+
+```
+User fills in: From Account, To Account Number, Amount, Description
+
+First submit click:
+  if amount ≤ $500  → POST /api/transactions/transfer immediately
+  if amount > $500  → POST /api/auth/otp/send { purpose: 'TRANSFER' }
+                       → OTP input field appears with explanation
+                       → Button label changes to "Transfer Money"
+
+User receives SMS, enters 6-digit code
+
+Second submit click:
+  → POST /api/transactions/transfer { fromAccountId, toAccountNumber, amount, description, otpCode }
+  → On success: toast + navigate to /dashboard
+  → On error: server error message shown (OTP_INVALID, OTP_EXPIRED, etc.)
+```
+
+**Edge case handled:** If the user changes the amount after the OTP was sent, the OTP step resets automatically. This prevents a user from obtaining an OTP for a $600 transfer and then submitting it for a $5,000 transfer.
+
+#### OTP validity rules
+
+| Rule | Value |
+|------|-------|
+| Expiry | 5 minutes from issue |
+| Max wrong attempts | 3 (then locked with `OTP_MAX_ATTEMPTS`) |
+| Reuse | Single-use — marked `is_used = true` after verification |
+| Previous OTPs | Invalidated when a new one is issued for the same user |
+
+#### API calls involved
+
+| Step | Method | Endpoint | Payload |
+|------|--------|----------|---------|
+| Request OTP | POST | `/api/auth/otp/send` | `{ purpose: "TRANSFER" }` |
+| Submit transfer (≤$500) | POST | `/api/transactions/transfer` | `{ fromAccountId, toAccountNumber, amount, description }` |
+| Submit transfer (>$500) | POST | `/api/transactions/transfer` | `{ fromAccountId, toAccountNumber, amount, description, otpCode }` |
+
+#### Transaction number (`txn_number`)
+
+Every completed transfer and bill payment is assigned a unique numeric `txn_number` generated at the application layer using `Date.now()`. This gives the customer a short, purely numeric receipt ID (e.g. `1741947823411`) that is:
+
+- Human-readable and easy to quote in a support call
+- Numeric-only (no alphanumeric codes to misread)
+- Globally unique at normal transaction volumes
+- Stored on the `transactions` record and returned in the API response
+
+The machine ID (`id`, a UUID) remains on every record for internal system use. The `txn_number` is the customer-facing reference.
+
+---
+
 ## 📋 Error Handling Summary
 
 | Concern | Solution |
@@ -438,4 +508,4 @@ orphaned DB rows.
 
 ---
 
-*Last updated: March 2026 | Group 3*
+*Last updated: 14 March 2026 — Added full OTP transfer verification flow (two-step frontend UX, backend enforcement, txn_number receipt ID)*

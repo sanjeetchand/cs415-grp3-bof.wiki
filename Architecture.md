@@ -100,7 +100,7 @@ Recommended: **PostgreSQL** or **MySQL** with an ORM (Sequelize / Prisma / Hiber
 |-------|------------|
 | `users` | id, full_name, email *(unique)*, password_hash, phone, tin *(unique — residents only)*, is_resident, created_at |
 | `accounts` | id, user_id (FK), account_type, balance, account_number, interest_rate |
-| `transactions` | id, from_account_id, to_account_id, amount, type, status, created_at |
+| `transactions` | id, txn_number *(unique numeric receipt ID)*, from_account_id, to_account_id, amount, type, status, description, created_at |
 | `scheduled_payments` | id, account_id, biller_code, amount, frequency, next_run_date, status |
 | `loans` | id, user_id, loan_type, amount_requested, duration_months, status, applied_at |
 | `otp_tokens` | id, user_id, otp_code, expires_at, is_used |
@@ -145,7 +145,7 @@ Recommended: **PostgreSQL** or **MySQL** with an ORM (Sequelize / Prisma / Hiber
 ### Transactions — `/api/transactions`
 | Method | Endpoint | Description | Auth Required |
 |--------|---------|-------------|--------------|
-| GET | `/api/transactions` | Get transaction history | Yes |
+| GET | `/api/transactions` | Get transaction history. Accepts optional query params: `accountId`, `type`, `dateFrom`, `dateTo`, `page`, `limit`, `sortBy`, `sortOrder` | Yes |
 | POST | `/api/transactions/transfer` | Transfer money to another account | Yes |
 | POST | `/api/transactions/bills/pay` | Manual bill payment (requires saved biller + Simple Access account) | Yes |
 | POST | `/api/transactions/bills/schedule` | Create scheduled auto-payment | Yes |
@@ -175,17 +175,19 @@ Recommended: **PostgreSQL** or **MySQL** with an ORM (Sequelize / Prisma / Hiber
 
 ## Tech Stack
 
-| Layer | Technology Options |
-|-------|------------------|
-| **Frontend** | React / Vue / Vanilla HTML+JS, Axios, Bootstrap / Tailwind |
-| **Backend** | Node.js + Express |
-| **Authentication** | JWT (jsonwebtoken / PyJWT / jjwt), bcrypt |
+| Layer | Technology |
+|-------|-----------|
+| **Frontend** | React 19 + TypeScript (Vite), React Router, Axios, Tailwind CSS |
+| **UI Components** | shadcn/ui (new-york style) — Button, Card, Input, Label, Select, Table, Tabs, Badge, Dialog, Sonner toasts |
+| **Theme** | next-themes — light / dark / system toggle; `.dark` CSS class strategy |
+| **Backend** | Node.js + Express + TypeScript |
+| **Authentication** | JWT (jsonwebtoken) + bcrypt; HttpOnly cookie for web, Bearer header for mobile |
 | **Database** | PostgreSQL |
-| **ORM** | Sequelize / Prisma |
+| **ORM** | Sequelize with TypeScript interfaces |
 | **PDF Generation** | PDFKit |
 | **SMS** | Twilio SDK / Mock (console log in dev) |
 | **Scheduler** | node-cron |
-| **Dev Tools** | GitHub Projects, Postman, dotenv, Nodemon |
+| **Dev Tools** | GitHub Projects, Postman, dotenv, ts-node, nodemon, ESLint |
 
 ---
 
@@ -265,4 +267,4 @@ The Swagger server base URL is `http://localhost:3002/api`. All JSDoc path strin
 
 ---
 
-*Last updated: 13 March 2026 — Added BillPaymentService; bill payments require a saved biller and a Simple Access account; fixed Swagger server base URL to include /api prefix; fixed Sequelize DECIMAL type coercion in balance checks*
+*Last updated: 16 March 2026 — Updated frontend tech stack to reflect actual implementation (React 19, shadcn/ui, Tailwind, next-themes); added accountId and other query params to GET /api/transactions*

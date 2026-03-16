@@ -107,23 +107,37 @@
 | ID | User Story | Priority | Sprint | Status |
 |----|-----------|----------|--------|--------|
 | US-09 | As a customer, I want to transfer money to another account so that I can send funds easily. | 🔴 Must Have | Sprint 2 | 🔄 In Progress |
-| US-10 | As a customer, I want to view my transaction history so that I can track all past transactions. | 🔴 Must Have | Sprint 2 | 🔄 In Progress |
+| US-10 | As a customer, I want to view my transaction history so that I can track all past transactions. | 🔴 Must Have | Sprint 2 | ✅ Done |
 | US-11 | As a customer, I want to receive an SMS notification when money is received so that I am aware of incoming funds. | 🔴 Must Have | Sprint 2 | 🔄 In Progress |
-| US-12 | As a customer, I want to pay bills manually so that I can settle utility and service payments. | 🔴 Must Have | Sprint 2 | 🔄 In Progress |
+| US-12 | As a customer, I want to pay bills manually so that I can settle utility and service payments. | 🔴 Must Have | Sprint 2 | ✅ Done |
 | US-13 | As a customer, I want to schedule automatic bill payments so that recurring bills are paid on time without manual effort. | 🟠 Should Have | Sprint 3 | ⬜ Not Started |
 
 ### Acceptance Criteria — Epic 3
 
 **US-09 Transfer**
-- [ ] Form accepts destination account number, amount, description
-- [ ] Balance validated before processing
-- [ ] OTP required above $500
-- [ ] Atomic DB transaction (debit + credit together)
-- [ ] Confirmation screen with reference number
+- [x] Form accepts destination account number, amount, description (optional)
+- [x] Balance validated before processing
+- [x] OTP required for transfers above $500 — two-step flow:
+  - First submit calls `POST /api/auth/otp/send { purpose: "TRANSFER" }` and reveals OTP input field
+  - Second submit includes `otpCode` in the transfer payload
+  - If amount is changed after OTP is sent, the OTP step resets
+- [x] Backend enforces OTP independently — rejects >$500 transfers without a valid `otpCode` regardless of frontend state
+- [x] Atomic DB transaction (debit + credit together, rolled back if either fails)
+- [x] Confirmation toast shown on success; `txn_number` (numeric receipt ID) returned in API response
+- [ ] Confirmation screen displaying `txn_number` for customer record
 
 **US-10 Transaction History**
-- [ ] Listed in reverse chronological order
-- [ ] Shows date, description, debit/credit, running balance
+- [x] Listed in reverse chronological order (newest first — backend returns DESC by default)
+- [x] Separate statement per account — one tab per account (e.g. Simple Access | Savings), no aggregated view
+- [x] Bank statement table layout: Date, Description, Debit, Credit, Balance columns
+- [x] Debit amounts shown in red, credit amounts in green (separate columns, not a single signed amount)
+- [x] Running balance shown on every row
+- [x] Opening balance calculated from the oldest transaction in the returned set (displayed in statement footer as `Opening: FJD x,xxx.xx`)
+- [x] Closing balance shown in statement footer (sourced from newest transaction's running balance)
+- [x] Current balance shown in statement card header (sourced from `GET /api/accounts`)
+- [x] Transaction type, reference number (`#txnNumber`), and account numbers shown as sub-text under description
+- [x] Status badge shown for `pending` and `failed` transactions — completed transactions show no badge
+- [x] Fetched via `GET /api/transactions?accountId=<id>` — one request per account tab
 - [ ] Filterable by date range and type
 - [ ] Paginated for large histories
 
@@ -137,7 +151,7 @@
 - [x] Payment can only be made from a Simple Access account — savings accounts are rejected
 - [x] Accepts `account_id`, `saved_biller_id`, `amount`, and optional `description`
 - [x] Balance validated before processing
-- [x] Receipt with reference number generated (`BIL-YYYYMMDD-XXXXX`)
+- [x] Receipt with numeric `txn_number` returned in API response (e.g. `1741947823411`) — replaces the previous `BIL-YYYYMMDD-XXXXX` string format
 - [x] Recorded as `bill_payment` type in transaction history with `from_account_id` captured
 - [x] Optional description stored on the transaction (e.g. "July Electricity Bill") — falls back to auto-generated if omitted
 - [x] SMS notification sent to customer after successful payment (non-blocking)
@@ -227,4 +241,4 @@
 
 ---
 
-*Last updated: 10 March 2026 — Loans (US-16, US-17) deferred to Phase 2*
+*Last updated: 16 March 2026 — US-10 and US-12 marked Done; US-10 acceptance criteria updated with per-account statement view, bank statement table layout, opening/closing balance logic, debit/credit columns, and accountId query param*
