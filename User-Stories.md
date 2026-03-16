@@ -108,7 +108,7 @@
 |----|-----------|----------|--------|--------|
 | US-09 | As a customer, I want to transfer money to another account so that I can send funds easily. | 🔴 Must Have | Sprint 2 | 🔄 In Progress |
 | US-10 | As a customer, I want to view my transaction history so that I can track all past transactions. | 🔴 Must Have | Sprint 2 | ✅ Done |
-| US-11 | As a customer, I want to receive an SMS notification when money is received so that I am aware of incoming funds. | 🔴 Must Have | Sprint 2 | 🔄 In Progress |
+| US-11 | As a customer, I want to receive an SMS notification when money is received so that I am aware of incoming funds. | 🔴 Must Have | Sprint 2 | ✅ Done |
 | US-12 | As a customer, I want to pay bills manually so that I can settle utility and service payments. | 🔴 Must Have | Sprint 2 | ✅ Done |
 | US-13 | As a customer, I want to schedule automatic bill payments so that recurring bills are paid on time without manual effort. | 🟠 Should Have | Sprint 3 | ⬜ Not Started |
 
@@ -142,9 +142,9 @@
 - [ ] Paginated for large histories
 
 **US-11 SMS Notification**
-- [ ] SMS sent within 30 seconds of credit
-- [ ] Includes amount, sender reference, new balance
-- [ ] Async — does not block API response
+- [x] SMS sent within 30 seconds of credit — fired immediately after `dbTx.commit()` in `TransferService`
+- [x] Includes amount, sender reference (sender account number), and new balance
+- [x] Async — fire-and-forget (`void` IIFE after commit) — does not block API response
 
 **US-12 Manual Bill Payment**
 - [x] Payment requires a saved biller — user selects from their saved biller list (`/api/billers/saved`)

@@ -84,7 +84,7 @@
 - [ ] Money transfers work end-to-end, with OTP required above $500
 - [ ] Transaction history visible and filterable by date
 - [ ] Manual bill payment processes correctly with a receipt
-- [ ] SMS notification fires on money received
+- [x] SMS notification fires on money received
 - [ ] All Sprint 2 standup notes recorded in Wiki
 
 **Sprint 2 Status: 🔄 IN PROGRESS — Week 2**
