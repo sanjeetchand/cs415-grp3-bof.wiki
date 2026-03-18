@@ -37,7 +37,7 @@ Bank of Fiji (BoF) is a new bank in Fiji seeking to compete with established ban
 | [User Stories](User-Stories) | All 19 user stories organised by epic with acceptance criteria |
 | [Sprint Plan](Sprint-Plan) | 3-sprint task breakdown with assignments and story points |
 | [Architecture](Architecture) | System architecture diagram and REST API endpoint reference |
-| [Account Rules](Account-Rules) | Opening balances, pro-rated fee formula, interest accrual rules and assumptions |
+| [Account Rules](Account-Rules) | Opening balances, monthly fee rules, interest accrual rules and assumptions |
 | [Standups](Standups) | Daily standup meeting notes (updated each session) |
 | [Conflicting Requirements](Conflicting-Requirements) | Identified conflicts and trade-off decisions |
 | [TDD Approach](Test-Driven-Design-(TDD)-Approach) | Testing strategy, tools, test cases by service, code examples |

@@ -80,13 +80,14 @@
 - [ ] See [Account Rules](Account-Rules) for full opening balance assumptions
 
 **US-07 Monthly Fee**
-- [ ] Cron job deducts $2.50 monthly from all Simple Access accounts
-- [ ] First deduction is **pro-rated** for accounts opened mid-month: `$2.50 × (days_remaining / days_in_month)`
-- [ ] `last_fee_deducted_at` updated on each deduction; `NULL` on open → falls back to `created_at` for first period
-- [ ] Transaction record created per deduction
-- [ ] SMS sent to customer on deduction
-- [ ] Accounts below $2.50 are flagged and skipped, not overdrawn
-- [ ] See [Account Rules](Account-Rules) for full fee calculation details
+- [ ] Cron job runs on the 1st of each month (`0 0 1 * *`) and deducts $2.50 from all eligible Simple Access accounts
+- [ ] Opening month is free — first charge on the 1st of the following month
+- [ ] Accounts already charged this calendar month are skipped (idempotent)
+- [ ] `last_fee_deducted_at` updated to today on each successful deduction
+- [ ] Transaction record (`type: fee`) created per deduction
+- [ ] SMS sent to customer on successful deduction
+- [ ] Accounts with balance below $2.50 are skipped (not overdrawn) and customer is notified by SMS
+- [ ] See [Account Rules](Account-Rules) for full fee rules
 
 **US-08 Interest Rate**
 - [ ] Admin updates rate via `PUT /api/accounts/interest-rate`

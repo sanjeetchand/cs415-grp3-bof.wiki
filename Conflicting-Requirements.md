@@ -78,8 +78,8 @@ A conflicting requirement occurs when two or more requirements cannot both be fu
 | **Requirement B** | System must not create negative account balances (overdraft) |
 | **Conflict** | If a Simple Access account has a balance below $2.50 when the monthly fee runs, charging the full fee would overdraw the account. |
 | **Priority** | No overdraft (Requirement B) takes precedence |
-| **Resolution** | If the balance is below $2.50 when the fee runs, the account is **flagged** with a "fee pending" status and the customer is notified by SMS. The fee is not applied until sufficient funds are deposited. Alternatively, the partial balance is deducted and the remainder is carried forward as a debt flag. |
-| **Trade-off** | The bank may miss collecting the fee if the customer does not deposit funds. However, creating negative balances introduces greater financial and legal complexity. |
+| **Resolution** | The fee runs on the 1st of each month (opening month is free — industry standard). If the balance is below $2.50 at charge time, the fee is **skipped** for that month and the customer is notified by SMS to deposit funds. The bank absorbs the missed fee rather than permit a negative balance. |
+| **Trade-off** | The bank may miss collecting the fee if the customer maintains a low balance. However, creating negative balances introduces greater financial and legal complexity. |
 | **Impact on** | [US-07](../issues/8) |
 
 ---

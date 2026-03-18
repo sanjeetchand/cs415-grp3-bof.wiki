@@ -33,42 +33,32 @@ Two nullable date fields track when fees and interest were last applied. Both ar
 
 | Field | Type | Default | Purpose |
 |---|---|---|---|
-| `last_fee_deducted_at` | DATEONLY, nullable | `NULL` | Tracks when the $2.50 fee was last taken. `NULL` → account has not yet been charged; fall back to `created_at` for the first pro-rata period. |
-| `last_interest_credited_at` | DATEONLY, nullable | `NULL` | Tracks when interest was last credited. `NULL` → account has not yet earned interest; fall back to `created_at` for the first accrual period. |
+| `last_fee_deducted_at` | DATEONLY, nullable | `NULL` | Tracks when the $2.50 fee was last taken. `NULL` → account has never been charged; the fee cron checks this field's `YYYY-MM` against today's `YYYY-MM` to determine eligibility. |
+| `last_interest_credited_at` | DATEONLY, nullable | `NULL` | Tracks when interest was last credited. `NULL` → account has not yet earned interest; falls back to `created_at` for the first savings interest accrual period. |
 
-The account `created_at` timestamp (managed automatically by Sequelize) serves as the account open date for all first-period calculations.
+The account `created_at` timestamp (managed automatically by Sequelize) is used as the open date for **savings interest** first-period calculations. It is not used by the fee cron — fees follow a fixed calendar billing date (1st of the month).
 
 ---
 
 ## Simple Access — Monthly Maintenance Fee
 
-### Full Month
-Every complete calendar month, a flat fee of **$2.50** is deducted from the account balance.
+### Charge Schedule
+A flat fee of **$2.50** is deducted from the account balance on the **1st of every calendar month** via a scheduled cron job (`0 0 1 * *`). The opening month is free — the first charge occurs on the 1st of the month following account opening.
 
-### Pro-Rated First Month (account opened mid-month)
-When an account is opened part-way through a calendar month, only the remaining days of that month are charged in the first period.
-
-> **Formula (to be implemented in Sprint 3):**
->
-> `first_fee = $2.50 × (days_remaining_in_opening_month / days_in_opening_month)`
->
-> Where `days_remaining_in_opening_month` = calendar days from (and including) the open date to the end of that month.
-
-**Example:** Account opened on 20 March (31-day month).
-- Days remaining (20 Mar → 31 Mar, inclusive) = 12
-- Pro-rated fee = $2.50 × (12 / 31) = **$0.97**
-- From April onwards: full $2.50/month
+> **Decision (March 2026):** Industry standard practice (ANZ, Westpac, HSBC) is to charge a flat fee on a fixed billing date — no pro-ration. This is simpler for customers to understand and simpler to implement. Assumption A-06 (pro-rated first month) was revised to reflect this.
 
 ### Low Balance Handling
-- Accounts with a balance below $2.50 at the time of deduction are **flagged**, not overdrawn.
-- The fee deduction is skipped and an SMS notification is sent to the customer.
+- Accounts with a balance below $2.50 at the time of deduction are **skipped**, not overdrawn.
+- The fee deduction is not applied.
+- An SMS notification is sent to the customer advising them to deposit funds.
 
-### Determining the Fee Period
+### Determining Whether to Charge
 ```
-period_start = last_fee_deducted_at ?? created_at
-period_end   = today (cron run date)
+if last_fee_deducted_at is NULL           → charge (account has never been charged)
+if last_fee_deducted_at.YYYY-MM ≠ today.YYYY-MM → charge
+otherwise                                 → skip (already charged this month)
 ```
-If `last_fee_deducted_at` is `NULL` (first ever deduction), use `created_at` and apply the pro-rata formula above. After each deduction, update `last_fee_deducted_at` to today.
+After each successful deduction, `last_fee_deducted_at` is updated to today's date.
 
 ---
 
@@ -121,7 +111,7 @@ After each credit, update `last_interest_credited_at` to today.
 | A-03 | Monthly fee is a fixed $2.50 — not configurable | Spec states a fixed value; no mention of it being variable (unlike the interest rate) |
 | A-04 | Interest rate is global across all Savings accounts | Spec says rate is set by Reserve Bank of Fiji — implies one rate applies to all |
 | A-05 | Daily accrual basis (actual/365) | Standard banking practice for simple interest |
-| A-06 | First-month fee is pro-rated from open date | Standard banking practice; prevents overcharging new customers |
+| A-06 | Opening month is free; first charge on the 1st of the following month | Industry standard (ANZ, Westpac, HSBC) — flat fee on fixed billing date is simpler and more familiar to customers than pro-ration |
 | A-07 | Interest rate changes apply forward only | Spec states "New rate applies forward only (not retroactively)" |
 | A-08 | Accounts below $2.50 are flagged, not overdrawn | Spec requirement — bank does not permit negative balances from fees |
 
