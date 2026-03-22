@@ -34,6 +34,127 @@
 
 ---
 
+### Standup — 22/03/2026
+**Sprint:** Sprint 3 (Week 3)
+**Present:** Sanjeet, Shyna, Nishal, Sultan
+
+| Member | What I did yesterday | What I'm doing today | Blockers |
+|--------|---------------------|---------------------|---------|
+| Sanjeet (PM) | Completed TIN update API (`PUT /api/tax/profile/tin`) and TIN update frontend | Continuing FRCS tax reporting summary (`POST /api/tax/generate-summary`, `GET /api/tax/interest/:year`) | None |
+| Shyna (Backend 1) | Reviewed and tested bill scheduling and transaction history work | Supporting Sanjeet with tax API integration testing | None |
+| Nishal (Backend 2) | Reviewed sultan's completed bill scheduling UI | Code review and documentation | None |
+| Sultan (Frontend) | Completed bill scheduling UI | Code review, supporting integration testing | None |
+
+**Notes / Decisions:**
+> - TIN update fully done (API + frontend) — Sanjeet continuing on FRCS tax summary
+> - FRCS tax summary is the last outstanding Sprint 3 backend task
+
+---
+
+### Standup — 21/03/2026
+**Sprint:** Sprint 3 (Week 3)
+**Present:** Sanjeet, Shyna, Nishal, Sultan
+
+| Member | What I did yesterday | What I'm doing today | Blockers |
+|--------|---------------------|---------------------|---------|
+| Sanjeet (PM) | Continued TIN update API and FRCS tax reporting backend | Continuing TIN update and FRCS tax summary implementation | None |
+| Shyna (Backend 1) | Reviewed Sultan's bill scheduling UI in progress | Testing bill scheduling and transaction history end-to-end | None |
+| Nishal (Backend 2) | Reviewed Sultan's UI work, wrote additional interest rate test cases | Continued testing and code review | None |
+| Sultan (Frontend) | Continued bill scheduling UI development | Completing and submitting bill scheduling UI — on track for today | None |
+
+**Notes / Decisions:**
+> - Sultan completed bill scheduling UI today — frontend for Sprint 3 features on track
+> - Sanjeet making progress on TIN update and FRCS tax — targeting completion by end of week
+
+---
+
+### Standup — 18/03/2026
+**Sprint:** Sprint 3 (Week 3)
+**Present:** Sanjeet, Shyna, Nishal, Sultan
+
+| Member | What I did yesterday | What I'm doing today | Blockers |
+|--------|---------------------|---------------------|---------|
+| Sanjeet (PM) | Coordinated sprint 3 task handoff, reviewed merged PRs | Starting TIN update API (`PUT /api/tax/profile/tin`) and FRCS tax reporting summary | None |
+| Shyna (Backend 1) | Completed bill payment scheduling service and `GET /api/transactions` transaction history API | Code review, supporting Nishal and Sultan with integration | None |
+| Nishal (Backend 2) | Completed automatic interest rate application and bank fee deduction backend | Code review and integration testing | None |
+| Sultan (Frontend) | Bill scheduling UI task allocated | Starting bill scheduling UI — Shyna's scheduling API is now available | None |
+
+**Notes / Decisions:**
+> - Nishal's interest rate + bank fees backend complete and merged
+> - Shyna's bill scheduling + transaction history API complete and merged — Sultan now unblocked
+> - Sanjeet starting on tax-related APIs (TIN update, FRCS tax summary)
+
+---
+
+### Standup — 16/03/2026
+**Sprint:** Sprint 3 (Week 3)
+**Present:** Sanjeet, Shyna, Nishal, Sultan
+
+| Member | What I did yesterday | What I'm doing today | Blockers |
+|--------|---------------------|---------------------|---------|
+| Sanjeet (PM) | Sprint 2 wrap-up, Sprint 3 task allocation and planning | Coordinating Sprint 3 kickoff, updating GitHub Projects board and wiki | None |
+| Shyna (Backend 1) | Completed bill payment and OTP work in Sprint 2 | Starting bill payment scheduling service and transaction history API (`GET /api/transactions`) | None |
+| Nishal (Backend 2) | Reviewed Sultan's Sprint 2 frontend PRs | Starting automatic interest rate application and bank fee deduction backend | None |
+| Sultan (Frontend) | Completed transfer and bill payment frontend pages | Next task allocated — preparing to build bill scheduling UI once Shyna's scheduling API is ready | Waiting on Shyna's scheduling API |
+
+**Notes / Decisions:**
+> - Sprint 2 officially closed — transfer, bill payment, OTP and related frontend all done
+> - Sprint 3 focus: interest rates, scheduling, transaction history, statements, tax/FRCS, loans
+> - Sultan on standby for bill scheduling UI until Shyna's backend API is available
+
+---
+
+### Standup — 13/03/2026
+**Sprint:** Sprint 2 (Week 2)
+**Present:** Sanjeet, Shyna, Nishal, Sultan
+
+| Member | What I did yesterday | What I'm doing today | Blockers |
+|--------|---------------------|---------------------|---------|
+| Sanjeet (PM) | Reviewed sprint progress, updated GitHub Projects board | Monitoring PRs, updating wiki standup notes | None |
+| Shyna (Backend 1) | Completed OTP endpoints and US-12 (bill payment API) | Code review and supporting Sultan with frontend integration | None |
+| Nishal (Backend 2) | Supported Shyna with integration testing on transfer and OTP flow | Reviewing Sultan's frontend PRs, writing additional test cases | None |
+| Sultan (Frontend) | — | Building frontend pages for transfer and bill payment (both backend APIs now available) | None |
+
+**Notes / Decisions:**
+> - Sultan unblocked — both Nishal's transfer API and Shyna's bill payment + OTP APIs are now available
+> - Sultan building transfer and bill payment frontend pages in a single session
+
+---
+
+### Standup — 12/03/2026
+**Sprint:** Sprint 2 (Week 2)
+**Present:** Sanjeet, Shyna, Nishal, Sultan
+
+| Member | What I did yesterday | What I'm doing today | Blockers |
+|--------|---------------------|---------------------|---------|
+| Sanjeet (PM) | Reviewed US-09 completion, updated sprint board | Coordinating integration between Shyna's and Nishal's work, wiki updates | None |
+| Shyna (Backend 1) | Continued OTP endpoint implementation | Completing OTP (`/api/auth/otp/send`, `/api/auth/otp/verify`) and US-12 bill payment API — Sultan is waiting | None |
+| Nishal (Backend 2) | Completed US-09 (transfer API with atomic DB transaction) | Integration testing transfer flow, supporting Shyna with OTP gate wiring | None |
+| Sultan (Frontend) | Continued building shell UI for transfer and bill payment pages | Waiting for Shyna's OTP and bill payment API — will begin wiring once merged | Blocked on OTP endpoints and bill payment API |
+
+**Notes / Decisions:**
+> - Nishal's US-09 transfer API is complete and merged — Sultan can begin wiring transfer frontend once OTP gate is ready
+> - Shyna to prioritise completing OTP + bill payment API today to unblock Sultan
+
+---
+
+### Standup — 11/03/2026
+**Sprint:** Sprint 2 (Week 2)
+**Present:** Sanjeet, Shyna, Nishal, Sultan
+
+| Member | What I did yesterday | What I'm doing today | Blockers |
+|--------|---------------------|---------------------|---------|
+| Sanjeet (PM) | Sprint 2 mid-week check-in, reviewed open PRs | Tracking progress, updating sprint board and wiki | None |
+| Shyna (Backend 1) | Working on OTP endpoints and bill payment service | Continuing OTP implementation and bill payment API | None |
+| Nishal (Backend 2) | Completed US-09 (transfer API — `TransferService`, atomic transaction, route wiring) | Code review, writing TransferService test cases | None |
+| Sultan (Frontend) | Building shell UI for transfer and bill payment pages | Continuing shell UI — waiting on OTP and bill payment API to wire up dropdowns and submit | Blocked on Shyna's OTP endpoints and bill payment API |
+
+**Notes / Decisions:**
+> - Nishal's US-09 transfer API is done — outstanding blocker is Shyna's OTP work before the >$500 gate can be tested end-to-end
+> - Sultan building shell UI in the meantime to stay unblocked as much as possible
+
+---
+
 ### Standup — 08/03/2026
 **Sprint:** Sprint 2 (Week 2)
 **Present:** Sanjeet, Shyna, Nishal, Sultan
