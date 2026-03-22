@@ -84,6 +84,20 @@ A conflicting requirement occurs when two or more requirements cannot both be fu
 
 ---
 
+## Conflict 6 — FRCS Report Format: JSON vs. CSV
+
+| | Details |
+|-|---------|
+| **Requirement A** | [US-18](../issues/19): System must generate FRCS-compatible interest summary reports |
+| **Requirement B** | Assignment specification does not define a specific output format |
+| **Conflict** | Two reasonable formats exist: JSON (consistent with the API's existing response format) and CSV (traditional government/tax reporting standard). Implementing both adds complexity for no current requirement. |
+| **Priority** | Portability and FRCS compatibility take precedence |
+| **Resolution** | **CSV** was chosen as the output format for the FRCS year-end summary (`POST /api/tax/generate-summary`). CSV is directly importable into the FRCS system, Microsoft Excel, and any government reporting tool without additional processing. JSON is retained for the customer-facing interest summary endpoint (`GET /api/tax/interest/:year`). |
+| **Trade-off** | The admin receives a `.csv` download rather than a JSON response, which is slightly less convenient for programmatic consumption but far more useful for direct submission to FRCS or import into a spreadsheet. |
+| **Impact on** | [US-18](../issues/19) |
+
+---
+
 ## Summary Table
 
 | # | Conflict | Resolution | Stories Affected |
@@ -93,6 +107,7 @@ A conflicting requirement occurs when two or more requirements cannot both be fu
 | 3 | Agile docs vs. assignment docs requirement | Living documentation in GitHub Wiki | All |
 | 4 | Non-resident tax vs. TIN adjustment | Forward-only rate change, manual FRCS adjustment | [US-18](../issues/19), [US-19](../issues/20) |
 | 5 | Monthly fee vs. zero balance | Flag account, do not overdraw | [US-07](../issues/8) |
+| 6 | FRCS report format: JSON vs. CSV | CSV chosen — portable, government-standard, FRCS-importable | [US-18](../issues/19) |
 
 ---
 

@@ -223,7 +223,7 @@
 | ID | User Story | Priority | Sprint | Status |
 |----|-----------|----------|--------|--------|
 | US-18 | As a bank admin, I want the system to generate year-end interest summaries and send them to FRCS so that tax reporting obligations are met. | 🟠 Should Have | Sprint 3 | ⬜ Not Started |
-| US-19 | As a customer, I want to provide or update my TIN so that the correct tax rate is applied to my interest earnings. | 🟢 Could Have | Sprint 3 | ⬜ Not Started |
+| US-19 | As a customer, I want to provide or update my TIN so that the correct tax rate is applied to my interest earnings. | 🟢 Could Have | Sprint 3 | ✅ Done |
 
 ### Acceptance Criteria — Epic 6
 
@@ -235,11 +235,11 @@
 - [ ] Mocked FRCS API in development
 
 **US-19 TIN Update**
-- [ ] TIN field in customer profile settings
-- [ ] Updates `users.tin` and sets `is_resident = true`
-- [ ] Future interest uses resident rate after update
-- [ ] Confirmation message on success
+- [x] TIN field in customer profile settings
+- [x] Updates `users.tin` and sets `is_resident = true` (non-residents who have been granted residency pass `is_resident: true` alongside their TIN — both fields updated atomically in a single `PUT /api/tax/profile/tin` call)
+- [x] Future interest uses resident rate after update
+- [x] Confirmation message on success
 
 ---
 
-*Last updated: 16 March 2026 — US-10 and US-12 marked Done; US-10 acceptance criteria updated with per-account statement view, bank statement table layout, opening/closing balance logic, debit/credit columns, and accountId query param*
+*Last updated: 22 March 2026 — US-19 marked Done; non-resident residency upgrade implemented via `PUT /api/tax/profile/tin` with optional `is_resident: true` field*

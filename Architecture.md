@@ -115,6 +115,104 @@ Recommended: **PostgreSQL** or **MySQL** with an ORM (Sequelize / Prisma / Hiber
 
 ---
 
+## Entity-Relationship Diagram (ERD)
+
+The diagram below shows all database tables, their columns, and how they relate to each other.
+
+```mermaid
+erDiagram
+    users {
+        UUID id PK
+        VARCHAR full_name
+        VARCHAR email UK
+        VARCHAR password_hash
+        VARCHAR phone
+        VARCHAR tin UK
+        BOOLEAN is_resident
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
+
+    accounts {
+        UUID id PK
+        UUID user_id FK
+        VARCHAR account_number UK
+        ENUM account_type
+        DECIMAL balance
+        DECIMAL interest_rate
+        DATE last_fee_deducted_at
+        DATE last_interest_credited_at
+    }
+
+    transactions {
+        UUID id PK
+        BIGINT txn_number UK
+        UUID from_account_id FK
+        UUID to_account_id FK
+        UUID saved_biller_id FK
+        DECIMAL amount
+        ENUM type
+        ENUM status
+        VARCHAR description
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
+
+    otp_tokens {
+        INTEGER id PK
+        UUID user_id FK
+        VARCHAR otp_code
+        VARCHAR purpose
+        TIMESTAMP expires_at
+        BOOLEAN is_used
+        INTEGER attempt_count
+    }
+
+    user_billers {
+        UUID id PK
+        UUID user_id FK
+        ENUM biller_code
+        VARCHAR account_reference
+        VARCHAR nickname
+    }
+
+    scheduled_payments {
+        UUID id PK
+        UUID user_id FK
+        UUID account_id FK
+        UUID saved_biller_id FK
+        ENUM biller_code
+        DECIMAL amount
+        ENUM frequency
+        DATE next_run_date
+        ENUM status
+        VARCHAR description
+        TIMESTAMP last_failed_at
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
+
+    interest_rate_history {
+        INTEGER id PK
+        DECIMAL rate
+        DATE effective_from
+        VARCHAR set_by
+        VARCHAR notes
+    }
+
+    users ||--o{ accounts : "has"
+    users ||--o{ otp_tokens : "has"
+    users ||--o{ user_billers : "saves"
+    users ||--o{ scheduled_payments : "owns"
+    accounts ||--o{ transactions : "sends (from)"
+    accounts ||--o{ transactions : "receives (to)"
+    accounts ||--o{ scheduled_payments : "funds"
+    user_billers ||--o{ transactions : "billed in"
+    user_billers ||--o{ scheduled_payments : "scheduled for"
+```
+
+---
+
 ## REST API Endpoint Reference
 
 ### Authentication — `/api/auth`
