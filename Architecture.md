@@ -275,9 +275,10 @@ erDiagram
 
 | Layer | Technology |
 |-------|-----------|
-| **Frontend** | React 19 + TypeScript (Vite), React Router, Axios, Tailwind CSS |
+| **Web Frontend** | React 19 + TypeScript (Vite), React Router, Axios, Tailwind CSS |
 | **UI Components** | shadcn/ui (new-york style) — Button, Card, Input, Label, Select, Table, Tabs, Badge, Dialog, Sonner toasts |
 | **Theme** | next-themes — light / dark / system toggle; `.dark` CSS class strategy |
+| **Mobile Frontend** | Android (Kotlin), Navigation Component, Retrofit + OkHttp, EncryptedSharedPreferences |
 | **Backend** | Node.js + Express + TypeScript |
 | **Authentication** | JWT (jsonwebtoken) + bcrypt; HttpOnly cookie for web, Bearer header for mobile |
 | **Database** | PostgreSQL |
@@ -292,7 +293,7 @@ erDiagram
 ## Key Design Decisions
 
 ### Why Client-Server Separation?
-The web frontend will be **replaced by a mobile app** in a later assignment. By keeping the frontend completely separate and having the backend expose only REST APIs, the mobile client can reuse the entire backend unchanged.
+The web frontend has been **replaced by a native Android app** in Assignment 2. Because the frontend was always kept completely separate and the backend exposes only REST APIs, the mobile client reuses the entire backend unchanged — only the View layer changed.
 
 ### Why JWT and Sessions?
 JWT (JSON Web Tokens) are stateless — will be used by the mobile app in future, sessions with http cookie are more secure to store in the browser instead of JWT.
@@ -350,6 +351,165 @@ Internal-only tables (`otp_tokens`) retain integer PKs.
   letting PostgreSQL own ID generation
 
 ---
+
+### ADR-002 — Native Android App for Assignment 2 Mobile Client
+
+| | |
+|-|-|
+| **Date** | March 2026 |
+| **Status** | Accepted |
+| **Decided by** | Group 3 |
+
+**Context**
+Assignment 2 requires replacing the web frontend with a mobile client. Several options were considered: React Native, Flutter, and native Android (Kotlin).
+
+**Decision**
+Build a **native Android app using Kotlin** with the Android Jetpack stack (Navigation Component, Retrofit, EncryptedSharedPreferences, ViewModel/LiveData, Coroutines).
+
+**Rationale**
+- The assignment specification explicitly states "native Mobile App" — React Native is JavaScript/cross-platform and does not strictly satisfy this requirement
+- Flutter compiles to native ARM but is still a cross-platform framework and carries the same academic risk
+- Android/Kotlin is unambiguously native — no examiner can dispute it
+- Android Studio and the Android emulator run on all platforms (Windows/Mac/Linux) used by team members
+- All team members are likely on Android devices — physical device testing is accessible to everyone
+- Kotlin is modern, concise, and well-supported with extensive learning resources
+
+**Alternatives considered**
+- React Native — rejected: cross-platform JavaScript, does not satisfy "native" requirement
+- Flutter (Dart) — rejected: cross-platform framework, same academic risk as React Native
+- iOS (Swift/Xcode) — rejected: requires macOS for development, limits team to one OS
+
+**Trade-offs accepted**
+- Android-only (no iOS support) — acceptable for assignment purposes
+- Separate language (Kotlin) from the backend (TypeScript) — team splits naturally along mobile/backend lines
+- Bearer token auth requires a small backend change: login must return JWT in response body in addition to HttpOnly cookie
+
+**Mobile Auth Strategy**
+The existing `authMiddleware.ts` already accepts both cookie AND `Authorization: Bearer <token>` header. The only required backend change is for `POST /api/auth/login` to also return the token in the response body so the Android app can store it securely in `EncryptedSharedPreferences`.
+
+---
+
+### ADR-003 — Single-Activity Navigation Architecture for Android
+
+| | |
+|-|-|
+| **Date** | March 2026 |
+| **Status** | Accepted |
+| **Decided by** | Group 3 |
+
+**Context**
+Android apps can be structured as multiple Activities (one per screen) or as a single Activity hosting multiple Fragments managed by the Navigation Component.
+
+**Decision**
+Use **single-Activity architecture** with Android Navigation Component. One `MainActivity` hosts a `NavHostFragment`, and all screens are `Fragment` classes defined in `nav_graph.xml`.
+
+**Rationale**
+- Google's current recommended architecture for Android apps
+- Navigation Component handles back stack, transitions, and deep links automatically
+- Safe Args plugin provides type-safe navigation between fragments
+- Shared ViewModel across fragments (e.g. account list available to both Transfer and Bills screens)
+- Single place to enforce auth state — can redirect to Login from any screen via NavController
+
+**Trade-offs accepted**
+- Slightly steeper initial setup vs. simple multi-Activity approach
+- Fragment lifecycle is more complex than Activity lifecycle for new Android developers
+
+---
+
+## 📐 Mobile App — Wiring Guide
+
+How Fragments, ViewModels, and the API layer connect in the Android app.
+
+### Request Flow
+
+```
+Fragment  (UI only — observes LiveData, handles clicks)
+    │
+    ▼
+ViewModel  (calls API, holds UiState LiveData)
+    │
+    ▼
+ApiService  (Retrofit interface — suspend functions)
+    │
+    ▼
+RetrofitClient  (OkHttp + Bearer interceptor)
+    │
+    ▼
+Backend  http://10.0.2.2:3002/api/
+```
+
+### Layer Responsibilities
+
+| Layer | Responsibility |
+|-------|---------------|
+| **Fragment** | Inflates layout via ViewBinding, instantiates ViewModel with `by viewModels()`, calls ViewModel on interaction, observes `uiState` LiveData. Never calls Retrofit directly. |
+| **ViewModel** | Extends `AndroidViewModel`. Holds `MutableLiveData<UiState>` (sealed class: `Idle`, `Loading`, `Success`, `Error`). Calls API inside `viewModelScope.launch`. Saves token on login success. Parses error bodies. |
+| **ApiService** | Retrofit interface — one `suspend fun` per endpoint, all returning `Response<ApiResponse<T>>`. |
+| **RetrofitClient** | Singleton `object`. Builds OkHttpClient with (1) Bearer interceptor — reads token from `TokenManager` and attaches `Authorization: Bearer <token>` to every request; (2) `HttpLoggingInterceptor` at BODY level. Base URL: `http://10.0.2.2:3002/api/`. |
+| **TokenManager** | Wraps `EncryptedSharedPreferences` (AES256-GCM). `saveToken()` after login, `getToken()` used by interceptor on every request, `clearToken()` on logout. |
+
+### API Response Envelope
+
+All backend responses follow:
+
+```kotlin
+data class ApiResponse<T>(
+    val success: Boolean,
+    val data: T? = null,
+    val message: String? = null,
+    val code: String? = null
+)
+```
+
+Error messages are in `response.errorBody()` — parsed from JSON `message` field. Falls back to a hardcoded string if parsing fails.
+
+### Implemented Screens
+
+#### Login (US-02)
+
+| File | Role |
+|------|------|
+| `fragment_login.xml` | `etEmail`, `etPassword`, `tilEmail`, `tilPassword`, `btnSignIn`, `btnCreateAccount` |
+| `LoginFragment.kt` | Validates fields, calls `viewModel.login()`, observes `uiState` |
+| `LoginViewModel.kt` | POST `auth/login` → saves token → emits `Success` |
+
+Flow: validate → `Loading` (button disabled, "Signing in…") → on 200 save token + navigate to Dashboard (Login popped off back stack) → on error re-enable button + Snackbar.
+
+#### Register (US-01)
+
+| File | Role |
+|------|------|
+| `fragment_register.xml` | Full name, email, phone, password + strength meter, confirm, resident checkbox, TIN |
+| `RegisterFragment.kt` | Full validation, password strength UI, calls `viewModel.register()` |
+| `RegisterViewModel.kt` | POST `auth/register` → emits `Success` → navigate to Login |
+
+### Navigation Map
+
+```
+loginFragment ──(action_login_to_register)──► registerFragment
+     │                                              │
+     │◄────────(action_register_to_login)───────────┘
+     │
+     └──(action_login_to_dashboard, popUpToInclusive)──► dashboardFragment
+                                                               │
+               ┌───────────────────────────────────────────────┤
+               ▼            ▼              ▼                    ▼
+        transferFragment  billsFragment  statementFragment  profileFragment
+                              │
+                              └──► scheduleBillFragment
+```
+
+`popUpToInclusive="true"` on login→dashboard and register→login removes auth screens from the back stack so the user cannot navigate back to them after signing in.
+
+### Adding a New Wired Screen
+
+1. **Layout XML** (`fragment_xxx.xml`) — add views with IDs
+2. **ViewModel** (`XxxViewModel.kt`) — extend `AndroidViewModel`, define `UiState`, call API in `viewModelScope.launch`
+3. **Fragment** (`XxxFragment.kt`) — `by viewModels()`, observe `uiState`, call ViewModel on interaction
+4. **nav_graph.xml** — add `<fragment>` entry and `<action>` elements
+5. **ApiService.kt** — add `suspend fun` if a new endpoint is needed (no other files need changing)
+
+---
 ## 🔗 Related Wiki Pages
 
 - [Design Patterns and Error Handling](Design-Patterns-and-Error-Handling) — Design Patterns, Project Structure & Error Handling
@@ -365,4 +525,4 @@ The Swagger server base URL is `http://localhost:3002/api`. All JSDoc path strin
 
 ---
 
-*Last updated: 16 March 2026 — Updated frontend tech stack to reflect actual implementation (React 19, shadcn/ui, Tailwind, next-themes); added accountId and other query params to GET /api/transactions*
+*Last updated: 25 March 2026 — Added Mobile App Wiring Guide section (Fragment → ViewModel → ApiService → RetrofitClient flow, layer responsibilities, implemented screens, navigation map, new screen checklist)*
