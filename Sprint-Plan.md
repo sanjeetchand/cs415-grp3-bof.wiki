@@ -7,11 +7,19 @@
 
 ## Sprint Overview
 
+### Assignment 1 — Web Application (✅ COMPLETED)
 | Sprint | Week | Client Milestone |
 |--------|------|-----------------|
 | [Sprint 1](#sprint-1) | Week 1 | Login/logout + project structure working |
 | [Sprint 2](#sprint-2) | Week 2 | 30% of features functional |
 | [Sprint 3](#sprint-3) | Week 3 | All remaining features + demo ready |
+
+### Assignment 2 — Mobile App (🔴 IN PROGRESS)
+| Sprint | Week | Client Milestone |
+|--------|------|-----------------|
+| [Mobile Sprint 1](#mobile-sprint-1) | Week 1 | Scaffold + Auth (Register/Login/Logout) |
+| [Mobile Sprint 2](#mobile-sprint-2) | Week 2 | Core features (Transfer, Bills, Dashboard, History) |
+| [Mobile Sprint 3](#mobile-sprint-3) | Week 3+ | Polish + Statements + PDF + TIN + Password Change |
 
 ---
 
@@ -123,6 +131,58 @@
 
 ---
 
+---
+
+<a name="mobile-sprint-1"></a>
+## Mobile Sprint 1 — Scaffold & Authentication
+**Week 1 | Goal: Native app structure + Login/Register/Logout**
+
+| Feature | Assignee | Priority | Status |
+|---------|----------|----------|--------|
+| Project scaffold (Gradle, Android Studio setup) | Sanjeet | 🔴 Must | ✅ Done |
+| Retrofit 2 API client + Bearer token interceptor | Sanjeet | 🔴 Must | ✅ Done |
+| EncryptedSharedPreferences token storage | Sanjeet | 🔴 Must | ✅ Done |
+| Registration screen (Jetpack Compose) | Sanjeet | 🔴 Must | ✅ Done |
+| Login screen + session persistence | Sanjeet | 🔴 Must | ✅ Done |
+| Logout + session clearing | Sanjeet | 🔴 Must | ✅ Done |
+
+**Status: ✅ COMPLETED**
+
+---
+
+<a name="mobile-sprint-2"></a>
+## Mobile Sprint 2 — Core Banking Features
+**Week 2 | Goal: Dashboard, Transfers, Bills, Transaction History**
+
+| Feature | Assignee | Priority | Status |
+|---------|----------|----------|--------|
+| Dashboard screen (account balance, accounts) | Sultan | 🔴 Must | ✅ Done |
+| Money transfer screen + OTP flow | Sultan/Nishal | 🔴 Must | ✅ Done |
+| Transaction history per account | Sultan | 🔴 Must | ✅ Done |
+| Bill payment screen (saved billers) | Nishal | 🔴 Must | ✅ Done |
+| Scheduled bill payment screen | Nishal | 🟠 Should | ✅ Done |
+
+**Status: ✅ COMPLETED**
+
+---
+
+<a name="mobile-sprint-3"></a>
+## Mobile Sprint 3 — Statements, Profile & Polish
+**Week 3+ | Goal: Statements, PDFs, TIN, Password Change, UI Polish**
+
+| Feature | Assignee | Priority | Status |
+|---------|----------|----------|--------|
+| Bank statement screen (date filter) | Sultan | 🔴 Must | ✅ Done |
+| PDF download + branding | Sultan | 🔴 Must | ✅ Done |
+| Profile screen (view/edit user info) | Shyna | 🟢 Could | ✅ Done |
+| TIN update endpoint integration | Shyna | 🟢 Could | ✅ Done |
+| Change password screen | Shyna | 🟢 Could | ✅ Done |
+| UI theme + Jetpack Compose polish | All | 🟠 Should | ✅ Done |
+
+**Status: ✅ COMPLETED — 90%+ of Assignment 2 features implemented**
+
+---
+
 ## Backlog (Deferred — Not in Assignment 1)
 
 These items are out of scope for this assignment and deferred to Phase 2:
@@ -132,10 +192,9 @@ These items are out of scope for this assignment and deferred to Phase 2:
 | Loan application form (US-16) | Deferred to Phase 2 — core banking flows (accounts, transfers, bills) take priority |
 | Loan products page (US-17) | Deferred to Phase 2 along with full loan workflow |
 | Loan approval workflow (internal) | Out of scope — BoF processes internally |
-| Mobile App frontend | Explicitly a future assignment deliverable |
 | Real FRCS API integration | FRCS mocked in Assign 1 |
 | Admin dashboard UI | Backend admin endpoints sufficient for Assign 1 |
 
 ---
 
-*Last updated: 11 March 2026 — T-09/T-10 complete (accounts API + dashboard); T-16/T-17 complete (saved billers management); T-18/T-19 added for bill payment*
+*Last updated: 16 April 2026 — Assignment 2 mobile app 90%+ complete; all core features implemented in Kotlin/Jetpack Compose*

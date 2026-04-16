@@ -34,6 +34,61 @@
 
 ---
 
+### Standup — 16/04/2026
+**Sprint:** Assignment 2 Mobile App (Mobile Sprint 3)
+**Present:** Sanjeet, Shyna, Nishal, Sultan
+
+| Member | What I did yesterday | What I'm doing today | Blockers |
+|--------|---------------------|---------------------|---------|
+| Sanjeet (PM) | Coordinated mobile feature merges and wiki updates | Preparing Assignment 2 submission package | None |
+| Shyna (Backend) | Reviewed and tested mobile integration with payment endpoints | Final integration testing for mobile payment flows | None |
+| Nishal (Backend) | Verified OTP flow works on mobile (Bearer token auth) | Supporting final testing of high-value transfers | None |
+| Sultan (Frontend - Mobile) | Completed PDF download feature and UI polish | Final UI testing and bug fixes | None |
+
+**Notes / Decisions:**
+> - Mobile app 90%+ complete with all core features implemented
+> - PDF statement download verified working on mobile
+> - Password change feature merged and tested
+> - Ready for final submission preparation
+
+---
+
+### Standup — 13/04/2026
+**Sprint:** Assignment 2 Mobile App (Mobile Sprint 3)
+**Present:** Sanjeet, Shyna, Nishal, Sultan
+
+| Member | What I did yesterday | What I'm doing today | Blockers |
+|--------|---------------------|---------------------|---------|
+| Sanjeet (PM) | Reviewed TIN profile update on mobile | Coordinating final UI polish and testing | None |
+| Shyna (Backend) | Tested password change endpoint with mobile app | Code review for remaining mobile features | None |
+| Nishal (Backend) | Verified transfer OTP flow on mobile with emulator | Testing transaction history filtering | None |
+| Sultan (Frontend - Mobile) | Completed bank statement screen with date filtering | Working on PDF download button and final UI touches | None |
+
+**Notes / Decisions:**
+> - Bank statement screen feature complete and integrated
+> - Date range filtering working correctly
+> - Mobile app approaching final submission status
+
+---
+
+### Standup — 10/04/2026
+**Sprint:** Assignment 2 Mobile App (Mobile Sprint 2-3)
+**Present:** Sanjeet, Shyna, Nishal, Sultan
+
+| Member | What I did yesterday | What I'm doing today | Blockers |
+|--------|---------------------|---------------------|---------|
+| Sanjeet (PM) | Reviewed mobile scheduled payment integration | Coordinating shift from core features to polish | None |
+| Shyna (Backend) | Tested scheduled bill payment API with mobile app | Supporting profile and TIN update features | None |
+| Nishal (Backend) | Verified money transfer atomic transactions on mobile | Testing OTP verification flow with Bearer token | None |
+| Sultan (Frontend - Mobile) | Completed scheduled bill payment screen | Starting bank statement screen implementation | None |
+
+**Notes / Decisions:**
+> - Scheduled bill payment feature fully integrated
+> - Transaction history showing correctly with per-account tabs
+> - Now focusing on statement and PDF features
+
+---
+
 ### Standup — 22/03/2026
 **Sprint:** Sprint 3 (Week 3)
 **Present:** Sanjeet, Shyna, Nishal, Sultan
