@@ -34,6 +34,114 @@
 
 ---
 
+### Standup — 28/04/2026
+**Sprint:** A3 Sprint 1 (Week 1)
+**Present:** Sanjeet, Shyna, Nishal, Sultan
+
+| Member | What I did yesterday | What I'm doing today | Blockers |
+|--------|---------------------|---------------------|---------|
+| Sanjeet (PM) | Updated GitHub Projects board with all A3 tasks and assignees; added A3 standup entries to wiki | Adding UML class diagram for Strategy pattern to wiki; updating ERD on Architecture page | None |
+| Shyna (Backend 1) | Completed all three fee strategy classes (SimpleAccessFeeStrategy, SavingsFeeStrategy, BusinessFeeStrategy) and committed to branch | Writing unit tests for fee strategies; starting NotificationConfig DB model | None |
+| Nishal (Backend 2) | Improved TransferService test coverage; reviewed fee strategy implementations | Scaffolding ReportService for `GET /api/reports/net-income` endpoint | None |
+| Sultan (Frontend) | Added business account option to open-account web form dropdown | Reviewing frontend for A3 UI tasks; preparing net income report page shell | None |
+
+**Notes / Decisions:**
+> - AI usage policy confirmed cleared by Dr. Anurag Sharma — AI is permitted for all A3 features including core business logic
+> - Fee strategies committed and reviewed; unit tests to be written by Shyna today
+> - All A3-Sprint-1 tasks now unblocked; no dependencies outstanding
+
+---
+
+### Standup — 25/04/2026
+**Sprint:** A3 Sprint 1 (Week 1)
+**Present:** Sanjeet, Shyna, Nishal, Sultan
+
+| Member | What I did yesterday | What I'm doing today | Blockers |
+|--------|---------------------|---------------------|---------|
+| Sanjeet (PM) | Drafted Change Request CR-001 (physical form + digital); created all CR email artefacts (EMAIL-01 through EMAIL-10); updated Change Management wiki page | Reviewing CR-001 with team; updating GitHub Projects board | None |
+| Shyna (Backend 1) | Implemented SavingsFeeStrategy — withdrawal counting with free allowance logic | Implementing BusinessFeeStrategy — net input aggregation below threshold; starting FeeConfiguration model | None |
+| Nishal (Backend 2) | Added `direction: debit | credit` column to transactions table; updated TransferService to write two rows per transfer (double-entry) | Reviewing and testing double-entry transaction recording end-to-end | None |
+| Sultan (Frontend) | Reviewed A3 feature requirements; confirmed business account type dropdown is the first frontend task | Starting business account type option in open-account web flow | None |
+
+**Notes / Decisions:**
+> - CR-001 submitted — covers Fee Management, AOP, Notification Config, Net Income Report, and cross-platform parity
+> - Double-entry transaction recording (debit + credit rows) merged — examiner previously penalised for missing this
+> - Shyna completing all three fee strategy implementations this sprint
+
+---
+
+### Standup — 23/04/2026
+**Sprint:** A3 Sprint 1 (Week 1)
+**Present:** Sanjeet, Shyna, Nishal, Sultan
+
+| Member | What I did yesterday | What I'm doing today | Blockers |
+|--------|---------------------|---------------------|---------|
+| Sanjeet (PM) | Set up A3 feature branches in GitHub; designed Strategy pattern UML (IAccountFeeStrategy interface + 3 concrete classes); shared design with team | Confirming AI usage policy with Dr. Sharma; setting up GitHub ISSUE_TEMPLATE for change requests | Waiting for AI policy clarification from Dr. Sharma |
+| Shyna (Backend 1) | Reviewed Strategy pattern UML with Sanjeet | Starting IAccountFeeStrategy interface + SimpleAccessFeeStrategy implementation | None |
+| Nishal (Backend 2) | Reviewed A3 spec for TransferService coverage requirements | Reviewing existing TransferService tests; planning additional test cases for ≥90% coverage | None |
+| Sultan (Frontend) | Attended A3 planning session | Documenting frontend tasks for A3 sprint | None |
+
+**Notes / Decisions:**
+> - Strategy pattern locked in: IAccountFeeStrategy interface, three concrete strategy classes, FeeService holds Map<AccountType, IAccountFeeStrategy>
+> - Fee amounts are NOT hard-coded in strategy classes — they come from fee_configurations DB table (admin-configurable)
+> - AI policy to be confirmed before implementing core business logic
+
+---
+
+### Standup — 22/04/2026
+**Sprint:** A3 Sprint 1 (Week 1)
+**Present:** Sanjeet, Shyna, Nishal, Sultan
+
+| Member | What I did yesterday | What I'm doing today | Blockers |
+|--------|---------------------|---------------------|---------|
+| Sanjeet (PM) | Reviewed Assignment 3 spec in detail; created A3 task breakdown with priority order | Setting up A3 branches; assigning tasks to team members in GitHub Projects | None |
+| Shyna (Backend 1) | Reviewed A3 spec (fee management section) | Planning FeeConfiguration DB model fields; reviewing existing Account model for business type support | None |
+| Nishal (Backend 2) | Reviewed A3 spec (testing and reporting sections) | Planning net income report endpoint structure | None |
+| Sultan (Frontend) | Reviewed A3 spec (notification config and cross-platform sections) | Planning frontend deliverables for A3 | None |
+
+**Notes / Decisions:**
+> - Confirmed mandatory features: Account Fee Management (7%), Admin Notification Config GUI (3%), Net Income Report (3%), Comprehensive Testing (3%), Cross-Platform (2%)
+> - Credit card and chatbot features deferred — not enough sprint capacity
+> - Task allocation confirmed: Shyna → fee strategies + notification config backend; Nishal → reports + testing; Sultan → all frontend + mobile parity
+
+---
+
+### Standup — 21/04/2026
+**Sprint:** A3 Sprint 1 Kickoff (Week 1)
+**Present:** Sanjeet, Shyna, Nishal, Sultan
+
+| Member | What I did yesterday | What I'm doing today | Blockers |
+|--------|---------------------|---------------------|---------|
+| Sanjeet (PM) | Completed Assignment 2 mobile submission preparation | Starting Assignment 3 planning — reading spec, reviewing feature weights | None |
+| Shyna (Backend 1) | Finalised mobile bill payment integration testing | Reviewing A3 fee management requirements | None |
+| Nishal (Backend 2) | Completed final mobile transfer OTP testing | Reviewing A3 testing requirements and coverage thresholds | None |
+| Sultan (Frontend) | Completed mobile UI polish and password change feature | Reviewing A3 frontend requirements — notification config GUI and net income report | None |
+
+**Notes / Decisions:**
+> - Assignment 2 mobile app confirmed complete and submitted
+> - A3 Sprint 1 officially starts today — first focus is planning, UML diagrams, and branch setup
+> - Agreed: implement Strategy pattern for fee management; no if/else fee logic in FeeService
+
+---
+
+### Standup — 18/04/2026
+**Sprint:** A2 → A3 Transition
+**Present:** Sanjeet, Shyna, Nishal, Sultan
+
+| Member | What I did yesterday | What I'm doing today | Blockers |
+|--------|---------------------|---------------------|---------|
+| Sanjeet (PM) | Merged final mobile PRs (password change, UI enhancements) | Preparing Assignment 2 submission; reading Assignment 3 spec | None |
+| Shyna (Backend 1) | Code review on mobile profile and TIN update | Reviewing Assignment 3 backend requirements | None |
+| Nishal (Backend 2) | Reviewed mobile transaction history and statement features | Supporting mobile testing; beginning A3 research | None |
+| Sultan (Frontend) | Completed mobile password change UI | Final mobile UI testing and bug fixes | None |
+
+**Notes / Decisions:**
+> - Mobile app is feature-complete — all A2 user stories implemented and tested
+> - Team transitioning to Assignment 3 starting week of 21/04/2026
+> - A3 focus: fee management strategy pattern, net income report, admin notification config
+
+---
+
 ### Standup — 16/04/2026
 **Sprint:** Assignment 2 Mobile App (Mobile Sprint 3)
 **Present:** Sanjeet, Shyna, Nishal, Sultan

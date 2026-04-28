@@ -98,13 +98,14 @@ Recommended: **PostgreSQL** or **MySQL** with an ORM (Sequelize / Prisma / Hiber
 
 | Table | Key Columns |
 |-------|------------|
-| `users` | id, full_name, email *(unique)*, password_hash, phone, tin *(unique — residents only)*, is_resident, created_at |
-| `accounts` | id, user_id (FK), account_type, balance, account_number, interest_rate |
-| `transactions` | id, txn_number *(unique numeric receipt ID)*, from_account_id, to_account_id, amount, type, status, description, created_at |
+| `users` | id, full_name, email *(unique)*, password_hash, phone, tin *(unique — residents only)*, is_resident, **is_admin**, created_at |
+| `accounts` | id, user_id (FK), account_type *(simple_access \| savings \| **business**)*, balance, account_number, interest_rate, last_fee_deducted_at, last_interest_credited_at |
+| `transactions` | id, txn_number *(unique numeric receipt ID)*, from_account_id, to_account_id, amount, type, **direction** *(debit \| credit)*, status, description, created_at |
 | `scheduled_payments` | id, account_id, biller_code, amount, frequency, next_run_date, status |
 | `loans` | id, user_id, loan_type, amount_requested, duration_months, status, applied_at |
 | `otp_tokens` | id, user_id, otp_code, expires_at, is_used |
 | `user_billers` | id, user_id (FK), biller_code (WAF/EFL), account_reference, nickname; unique on (user_id, biller_code, account_reference) |
+| **`fee_configurations`** *(A3)* | id, account_type, fee_amount, threshold, free_allowance_count, effective_from, effective_to, set_by, notes |
 
 ### 6. External Services
 | Service | Purpose | Dev Approach |
@@ -129,6 +130,7 @@ erDiagram
         VARCHAR phone
         VARCHAR tin UK
         BOOLEAN is_resident
+        BOOLEAN is_admin
         TIMESTAMP created_at
         TIMESTAMP updated_at
     }
@@ -152,6 +154,7 @@ erDiagram
         UUID saved_biller_id FK
         DECIMAL amount
         ENUM type
+        ENUM direction
         ENUM status
         VARCHAR description
         TIMESTAMP created_at
@@ -200,6 +203,18 @@ erDiagram
         VARCHAR notes
     }
 
+    fee_configurations {
+        UUID id PK
+        ENUM account_type
+        DECIMAL fee_amount
+        DECIMAL threshold
+        INTEGER free_allowance_count
+        DATE effective_from
+        DATE effective_to
+        VARCHAR set_by
+        VARCHAR notes
+    }
+
     users ||--o{ accounts : "has"
     users ||--o{ otp_tokens : "has"
     users ||--o{ user_billers : "saves"
@@ -209,7 +224,14 @@ erDiagram
     accounts ||--o{ scheduled_payments : "funds"
     user_billers ||--o{ transactions : "billed in"
     user_billers ||--o{ scheduled_payments : "scheduled for"
+    fee_configurations ||--o{ accounts : "applies fee rules to (by account_type)"
 ```
+
+> **A3 ERD changes:**
+> - `users.is_admin` — boolean flag; admin identity stored in DB (not env var)
+> - `transactions.direction` — `debit | credit`; double-entry recording writes two rows per transfer (one debit, one credit) for accurate ledger tracking
+> - `fee_configurations` — new table (A3); stores admin-configurable fee rules per account type; `effective_from`/`effective_to` support future fee schedule changes without code changes
+> - `accounts.account_type` — now includes `business` (added A3) in addition to `simple_access` and `savings`
 
 ---
 

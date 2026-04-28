@@ -87,6 +87,97 @@ module.exports = sequelize;
 
 ### 4. Strategy Pattern
 
+Applied in two distinct areas of the system.
+
+#### 4a. Account Fee Strategy (Assignment 3 — primary use)
+
+Each account type has a different fee rule. Rather than embedding `if/else` logic inside `FeeService`, each rule is encapsulated in its own class that implements a shared interface. Adding a new account type in the future requires only a new strategy class — `FeeService` does not change.
+
+```
+interface IAccountFeeStrategy {
+    calculateFee(account, lastMonthTxns[], config): number
+}
+```
+
+| Account Type | Concrete Strategy | Rule |
+|---|---|---|
+| `simple_access` | `SimpleAccessFeeStrategy` | Returns `config.fee_amount` flat ($0.90/month) |
+| `savings` | `SavingsFeeStrategy` | Returns `(withdrawals - freeAllowance) × fee_amount`; first withdrawal is free |
+| `business` | `BusinessFeeStrategy` | Returns `fee_amount` ($20) if net incoming transfers < `threshold` ($2000), else $0 |
+
+`FeeService` holds a `Map<AccountType, IAccountFeeStrategy>` and dispatches to the correct strategy per account at fee-run time. All three strategies receive the active `FeeConfiguration` record — fee amounts and thresholds are **not hard-coded** in the strategy classes; they are stored in the `fee_configurations` database table and configurable by an admin.
+
+```typescript
+// FeeService — strategy dispatch
+const strategies: Map<AccountType, IAccountFeeStrategy> = new Map([
+    ['simple_access', new SimpleAccessFeeStrategy()],
+    ['savings',       new SavingsFeeStrategy()],
+    ['business',      new BusinessFeeStrategy()],
+]);
+
+const strategy = strategies.get(account.account_type);
+const config   = await getActiveFeeConfig(account.account_type);
+const fee      = strategy.calculateFee(account, lastMonthTxns, config);
+```
+
+**Separation of concerns:** The strategy classes contain the fee calculation logic only. Atomic balance deduction, SMS notification, and idempotency checks all live in `FeeService` — the strategies know nothing about the database or HTTP.
+
+#### Strategy Pattern UML — Account Fee Management
+
+```mermaid
+classDiagram
+    class IAccountFeeStrategy {
+        <<interface>>
+        +calculateFee(account Account, lastMonthTxns Transaction[], config FeeConfiguration) number
+    }
+
+    class SimpleAccessFeeStrategy {
+        +calculateFee(account Account, lastMonthTxns Transaction[], config FeeConfiguration) number
+        note: Returns config.fee_amount flat ($0.90/month)
+    }
+
+    class SavingsFeeStrategy {
+        +calculateFee(account Account, lastMonthTxns Transaction[], config FeeConfiguration) number
+        note: (withdrawals − freeAllowance) × fee_amount; first withdrawal free
+    }
+
+    class BusinessFeeStrategy {
+        +calculateFee(account Account, lastMonthTxns Transaction[], config FeeConfiguration) number
+        note: fee_amount if netInput < threshold ($2000), else $0
+    }
+
+    class FeeService {
+        -strategies Map~AccountType, IAccountFeeStrategy~
+        +applyMonthlyFees() Promise~void~
+        -getActiveFeeConfig(accountType AccountType) Promise~FeeConfiguration~
+        -deductFeeAtomic(account Account, fee number) Promise~void~
+    }
+
+    class FeeConfiguration {
+        +id string
+        +account_type AccountType
+        +fee_amount number
+        +threshold number
+        +free_allowance_count number
+        +effective_from string
+        +effective_to string
+        +set_by string
+    }
+
+    IAccountFeeStrategy <|.. SimpleAccessFeeStrategy : implements
+    IAccountFeeStrategy <|.. SavingsFeeStrategy : implements
+    IAccountFeeStrategy <|.. BusinessFeeStrategy : implements
+    FeeService --> IAccountFeeStrategy : dispatches via Map
+    FeeService ..> FeeConfiguration : reads active config
+    SimpleAccessFeeStrategy ..> FeeConfiguration : reads fee_amount
+    SavingsFeeStrategy ..> FeeConfiguration : reads fee_amount, free_allowance_count
+    BusinessFeeStrategy ..> FeeConfiguration : reads fee_amount, threshold
+```
+
+> **Design note:** `FeeService` never switches on account type directly. It holds a `Map<AccountType, IAccountFeeStrategy>` and looks up the correct strategy at runtime — adding a new account type in the future requires only a new strategy class and one map entry, with no changes to `FeeService`.
+
+#### 4b. Notification Strategy
+
 Used in `NotificationService`. The *strategy* for sending notifications changes depending on the environment:
 
 - **Development strategy:** Log the OTP/SMS message to the console (no real SMS sent)
@@ -331,6 +422,32 @@ The rules on both sides are identical — a user who satisfies the frontend chec
 
 ---
 
+### Admin Role — Database Flag, Not Environment Variable
+
+**Decision (Assignment 3):** Admin identity is stored as an `is_admin BOOLEAN` column on the `users` table, not as an `ADMIN_EMAIL` environment variable.
+
+**Why we changed it:**
+
+| Approach | Problem |
+|----------|---------|
+| `ADMIN_EMAIL` in `.env` | Env vars appear in CI logs, deployment configs, and `.env` backups — a credential leak vector. Also limits the system to exactly one admin forever. |
+| Separate admin table | Overkill — only justified when admins have completely different attributes or auth methods (e.g. SAML, MFA). Adds another login page, another endpoint, more complexity. |
+| **`is_admin` on `users` table** ✅ | Role lives in the DB where it belongs. Multiple admins possible. Seeder creates the initial admin on a clean DB. JWT carries the flag — no env comparison needed at runtime. |
+
+**How it works:**
+
+1. `seeders/adminUser.ts` runs on every server start — creates the admin account if it doesn't exist, uses `ADMIN_EMAIL` + `ADMIN_PASSWORD` from `.env` only at seed time
+2. `is_admin: true` is stored in the `users` table
+3. On login, `is_admin` is included in the JWT payload and the login response body
+4. `adminOnly` middleware checks `req.user.is_admin` — one line, no env dependency
+5. Frontend stores `is_admin` in `sessionStorage` (via `setUser`) — `isAdmin()` reads it directly, no `VITE_ADMIN_EMAIL` needed
+
+**`ADMIN_PASSWORD` stays in `.env`** — that is appropriate because it is a secret credential (like `JWT_SECRET`), not an identity check. The admin's *identity* (`is_admin = true`) is what lives in the DB.
+
+**Security boundary:** The `adminOnly` middleware on the backend is the real gate. The frontend `isAdmin()` check is UI-only — it hides admin menu items from customers but does not replace server-side enforcement.
+
+---
+
 ### Session Security — HttpOnly Cookie for JWT
 
 The JWT is **never stored in `localStorage` or `sessionStorage`**. Instead, on successful login the server sets an `HttpOnly` cookie:
@@ -508,4 +625,4 @@ The machine ID (`id`, a UUID) remains on every record for internal system use. T
 
 ---
 
-*Last updated: 14 March 2026 — Added full OTP transfer verification flow (two-step frontend UX, backend enforcement, txn_number receipt ID)*
+*Last updated: 25 April 2026 — Added AccountFeeStrategy pattern (Assignment 3): IAccountFeeStrategy interface + three concrete strategies; fee amounts driven by fee_configurations table*

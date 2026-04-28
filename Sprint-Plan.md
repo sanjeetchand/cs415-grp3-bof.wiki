@@ -7,6 +7,13 @@
 
 ## Sprint Overview
 
+### Assignment 3 — Evolution & New Increment (🔴 IN PROGRESS)
+| Sprint | Week | Client Milestone |
+|--------|------|-----------------|
+| [A3 Sprint 1](#a3-sprint-1) | Week 1 | Fee strategies coded + tested; business account DB; notification config shell |
+| [A3 Sprint 2](#a3-sprint-2) | Week 2 | apply-fees endpoint; Net Income PDF; full test suite; notification config wired |
+| [A3 Sprint 3](#a3-sprint-3) | Week 3 | Mobile parity; UAT; wiki updated; final merge + submission |
+
 ### Assignment 1 — Web Application (✅ COMPLETED)
 | Sprint | Week | Client Milestone |
 |--------|------|-----------------|
@@ -197,4 +204,71 @@ These items are out of scope for this assignment and deferred to Phase 2:
 
 ---
 
-*Last updated: 16 April 2026 — Assignment 2 mobile app 90%+ complete; all core features implemented in Kotlin/Jetpack Compose*
+<a name="a3-sprint-1"></a>
+## A3 Sprint 1 — Fee Strategy + Business Account
+**Week 1 | Goal: Strategy pattern coded and tested; business account in DB; notification config shell**
+
+| Task ID | Feature | Task | Assignee | Priority | Status |
+|---------|---------|------|----------|----------|--------|
+| A3-T-01 | Fee Management | `IAccountFeeStrategy` interface + `SimpleAccessFeeStrategy` | Shyna | 🔴 Must | ✅ Done |
+| A3-T-02 | Fee Management | `SavingsFeeStrategy` (1 free withdrawal/month) | Shyna | 🔴 Must | ✅ Done |
+| A3-T-03 | Fee Management | `BusinessFeeStrategy` ($20 if net input < $2000) | Shyna | 🔴 Must | ✅ Done |
+| A3-T-04 | Fee Management | `FeeConfiguration` DB model + migration | Shyna | 🔴 Must | ✅ Done |
+| A3-T-05 | Fee Management | `FeeService.chargeMonthlyFees()` — atomic, idempotent | Shyna | 🔴 Must | ✅ Done |
+| A3-T-06 | Fee Management | `POST /api/fees/apply`, `GET /api/fees`, `PUT /api/fees/configure` routes | Sanjeet | 🔴 Must | ✅ Done |
+| A3-T-07 | Transactions | Double-entry direction column (`debit`/`credit`) on transactions | Sanjeet | 🔴 Must | ✅ Done |
+| A3-T-08 | Fee Management | Unit tests — all three fee strategies | Nishal | 🔴 Must | ⬜ Not Started |
+| A3-T-09 | Notification Config | Admin notification config page shell (web) | Sultan | 🔴 Must | ⬜ Not Started |
+
+**Sprint 1 Status: 🔄 IN PROGRESS**
+
+---
+
+<a name="a3-sprint-2"></a>
+## A3 Sprint 2 — Net Income Report + Notification Config
+**Week 2 | Goal: PDF report end-to-end; notification config connected; full test suite**
+
+| Task ID | Feature | Task | Assignee | Priority | Status |
+|---------|---------|------|----------|----------|--------|
+| A3-T-10 | Net Income Report | `GET /api/reports/net-income?from=&to=` — aggregates fees + interest | Nishal | 🔴 Must | ⬜ Not Started |
+| A3-T-11 | Net Income Report | `GET /api/reports/net-income/pdf` — PDFKit report with BoF branding | Nishal | 🔴 Must | ⬜ Not Started |
+| A3-T-12 | Net Income Report | Web UI: date range picker + PDF download button | Sultan | 🔴 Must | ⬜ Not Started |
+| A3-T-13 | Notification Config | Backend: `PUT /api/admin/notifications/config` + config model | Shyna | 🔴 Must | ⬜ Not Started |
+| A3-T-14 | Notification Config | Web UI: event toggles (loan due, bill pay, money sent/received) | Sultan | 🔴 Must | ⬜ Not Started |
+| A3-T-15 | Testing | `FeeService` integration tests | Nishal | 🔴 Must | ⬜ Not Started |
+| A3-T-16 | Testing | `TransferService` coverage to ≥ 90% | Nishal | 🔴 Must | ⬜ Not Started |
+| A3-T-17 | Business Account | Business account type visible in open-account flow (web) | Sultan | 🟠 Should | ⬜ Not Started |
+
+**Sprint 2 Status: ⬜ NOT STARTED**
+
+---
+
+<a name="a3-sprint-3"></a>
+## A3 Sprint 3 — Mobile Parity, UAT & Submission
+**Week 3 | Goal: Mobile shows new features; UAT complete; wiki finalised; submission packaged**
+
+| Task ID | Feature | Task | Assignee | Priority | Status |
+|---------|---------|------|----------|----------|--------|
+| A3-T-18 | Cross-platform | Mobile: business account visible on dashboard | Sultan | 🔴 Must | ⬜ Not Started |
+| A3-T-19 | Cross-platform | Mobile: net income report PDF download | Sultan | 🟠 Should | ⬜ Not Started |
+| A3-T-20 | Cross-platform | Mobile: notification preferences screen | Sultan | 🟠 Should | ⬜ Not Started |
+| A3-T-21 | UAT | UAT doc: fees, report, notification config — precondition/steps/expected/actual/pass | Sanjeet | 🔴 Must | ⬜ Not Started |
+| A3-T-22 | Wiki | Update Architecture, Design Patterns, TDD, Standups pages | Sanjeet | 🔴 Must | 🔄 In Progress |
+| A3-T-23 | Submission | Final zip `assign3_Grp3.zip` + mark allocation sheet + Moodle submit | Sanjeet | 🔴 Must | ⬜ Not Started |
+
+**Sprint 3 Status: ⬜ NOT STARTED**
+
+### A3 Definition of Done
+- [ ] All three fee strategies execute correctly (UAT verified)
+- [ ] Fee amounts are admin-configurable via `PUT /api/fees/configure`
+- [ ] Net income PDF report generated for any admin-supplied date range
+- [ ] Admin notification config toggles save and persist
+- [ ] All services hit coverage thresholds (FeeService, TransferService ≥ 90%)
+- [ ] Business account type visible on web and mobile
+- [ ] 6+ stand-up entries logged in wiki
+- [ ] UML class diagram for Strategy pattern on wiki
+- [ ] File named `assign3_Grp3.zip`, mark allocation sheet signed by all members
+
+---
+
+*Last updated: 25 April 2026 — Added Assignment 3 sprint plan; A3 Sprint 1 partially complete (fee management + transaction direction done)*
