@@ -135,8 +135,9 @@ If the A3 increment causes production issues, the rollback strategy is:
 
 1. Revert to the last stable A2 tag (`v2.0.0`) via Git
 2. Drop the `fee_configurations` table (migration has a corresponding `down()`)
-3. Remove the `direction` column from `transactions` (data is safe — existing rows can remain, column is nullable or can be backfilled)
-4. Restore `account_type` enum to exclude `business` (only possible if no business accounts exist in production; otherwise keep the enum and hide the option from UI)
+3. Drop the `notification_configs` table (standalone config table — no FK dependencies, safe to drop without cascading)
+4. Remove the `direction` column from `transactions` (data is safe — existing rows can remain, column is nullable or can be backfilled)
+5. Restore `account_type` enum to exclude `business` (only possible if no business accounts exist in production; otherwise keep the enum and hide the option from UI)
 
 Full rollback steps are documented in [CR-001](../docs/change-management/CR-001.md) Section 8.
 

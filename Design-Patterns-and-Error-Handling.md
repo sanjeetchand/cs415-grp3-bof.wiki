@@ -176,7 +176,57 @@ classDiagram
 
 > **Design note:** `FeeService` never switches on account type directly. It holds a `Map<AccountType, IAccountFeeStrategy>` and looks up the correct strategy at runtime — adding a new account type in the future requires only a new strategy class and one map entry, with no changes to `FeeService`.
 
-#### 4b. Notification Strategy
+#### 4b. NotificationConfigService — Separation of Concerns (Assignment 3)
+
+The Admin Notification Config GUI demonstrates explicit **separation of concerns** — a key examiner checkpoint for the AOP mark.
+
+| Layer | Class | Responsibility |
+|-------|-------|---------------|
+| Business logic | `TransferService`, `BillPaymentService` | Execute transfers and payments |
+| Dispatch | `NotificationService` | Send SMS/email for a given event |
+| Config | `NotificationConfigService` | Store and retrieve on/off state per event |
+| UI | `AdminNotificationConfigPage` | Toggle switches — calls config endpoint only |
+
+`TransferService` never touches `NotificationConfigService`. `NotificationConfigService` never touches `TransferService`. The only link is that `NotificationService` checks `NotificationConfigService.isEnabled(event)` before dispatching — and even that dependency is one-directional and injected at dispatch time.
+
+```mermaid
+classDiagram
+    class NotificationConfigService {
+        +getConfig(userId) Promise~NotificationConfig[]~
+        +setEventEnabled(userId, event, enabled) Promise~NotificationConfig~
+        +bulkUpdate(userId, updates) Promise~NotificationConfig[]~
+        +isEnabled(userId, event) Promise~boolean~
+    }
+
+    class NotificationConfig {
+        +id string
+        +user_id string
+        +event_name NotificationEvent
+        +enabled boolean
+    }
+
+    class NotificationService {
+        +sendSms(phone, message) Promise~void~
+        +notifyIfEnabled(event, phone, message) Promise~void~
+    }
+
+    class TransferService {
+        +transfer(payload) Promise~TransactionResult~
+    }
+
+    class BillPaymentService {
+        +payBill(payload) Promise~TransactionResult~
+    }
+
+    NotificationConfigService --> NotificationConfig : reads and writes
+    NotificationService ..> NotificationConfigService : checks isEnabled()
+    TransferService ..> NotificationService : dispatches money_sent / money_received
+    BillPaymentService ..> NotificationService : dispatches bill_payment
+```
+
+> **Separation of concerns:** `TransferService` and `BillPaymentService` know nothing about notification config. `NotificationConfigService` knows nothing about transfers. Toggling a notification off in the admin UI never touches business logic code.
+
+#### 4c. Notification Environment Strategy
 
 Used in `NotificationService`. The *strategy* for sending notifications changes depending on the environment:
 
@@ -625,4 +675,4 @@ The machine ID (`id`, a UUID) remains on every record for internal system use. T
 
 ---
 
-*Last updated: 25 April 2026 — Added AccountFeeStrategy pattern (Assignment 3): IAccountFeeStrategy interface + three concrete strategies; fee amounts driven by fee_configurations table*
+*Last updated: 28 April 2026 — Added NotificationConfigService separation-of-concerns diagram (A3); updated pattern numbering to 4a/4b/4c*

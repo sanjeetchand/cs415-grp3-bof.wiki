@@ -24,20 +24,24 @@ The system follows a strict **client-server separation**. The frontend is a comp
 │            REST API CONTROLLERS LAYER                │
 │  AuthController | AccountController | BillerController │
 │  TxController | StatementController | LoanController  │
-│  TaxController                                        │
+│  TaxController | AuditLogController | ChatController  │
+│  NotificationConfigController                          │
 └──────────────────────┬──────────────────────────────┘
                        │ Business Logic Call
 ┌──────────────────────▼──────────────────────────────┐
 │           BUSINESS LOGIC / SERVICE LAYER             │
 │  AuthService | AccountService | BillerService        │
 │  TransferService | NotificationService | PDFService  │
-│  TaxService                                          │
+│  TaxService | FeeService | ChatService               │
+│  NotificationConfigService                           │
 └──────────────────────┬──────────────────────────────┘
                        │ SQL / ORM Queries
 ┌──────────────────────▼──────────────────────────────┐
 │                   DATA LAYER                         │
 │  users | accounts | transactions | scheduled_payments │
-│  loans | otp_tokens | user_billers                   │
+│  loans | otp_tokens | user_billers | fee_configurations │
+│  audit_logs | notifications | notification_configs    │
+│  chat_sessions | chat_messages | knowledge_base        │
 └──────────────────────┬──────────────────────────────┘
                        │ External API Calls
 ┌──────────────────────▼──────────────────────────────┐
@@ -78,6 +82,10 @@ Each controller handles one domain. Controllers receive validated requests, call
 | StatementController | `/api/statements` | JSON statement, PDF statement |
 | LoanController | `/api/loans` | Loan products, apply for loan, check status |
 | TaxController | `/api/tax` | Interest summary, FRCS report, TIN update |
+| AuditLogController | `/api/audit-logs` | View audit log entries (admin only) |
+| NotificationConfigController | `/api/notifications/config` | Get and update per-user notification preferences |
+| NotificationController | `/api/notifications` | Get in-app notifications, mark as read |
+| ChatController | `/api/chat` | Start chat session, send/receive messages |
 
 ### 4. Business Logic / Service Layer
 Business rules live here — never in controllers.
@@ -89,23 +97,33 @@ Business rules live here — never in controllers.
 | BillerService | Return static biller list; manage user's saved billers (add/remove with ownership check) |
 | BillPaymentService | Validate saved biller ownership, enforce Simple Access account restriction, atomic debit + transaction record, optional user description |
 | TransferService | Atomic debit/credit, OTP threshold check, scheduler management |
-| NotificationService | SMS dispatch via Twilio or mock; async queue |
+| NotificationService | SMS dispatch via Twilio or mock; in-app notification creation; checks NotificationConfigService before dispatching |
+| NotificationConfigService | Per-user notification preferences; get/set enabled state per event; seeded on first access |
 | PDFService | Bank statement PDF generation using PDFKit |
 | TaxService | Annual interest calculation, withholding tax, FRCS summary |
+| FeeService | Monthly fee calculation via Strategy pattern; dispatches to SimpleAccess/Savings/Business strategies; atomic fee deduction |
+| ChatService | Manages chat sessions and messages; integrates with knowledge base for AI-assisted responses |
 
 ### 5. Data Layer (Database)
 Recommended: **PostgreSQL** or **MySQL** with an ORM (Sequelize / Prisma / Hibernate).
 
 | Table | Key Columns |
 |-------|------------|
-| `users` | id, full_name, email *(unique)*, password_hash, phone, tin *(unique — residents only)*, is_resident, **is_admin**, created_at |
+| `users` | id, full_name, email *(unique)*, password_hash, phone, tin *(unique — residents only)*, is_resident, **is_admin**, **user_type** *(individual \| business)*, created_at |
 | `accounts` | id, user_id (FK), account_type *(simple_access \| savings \| **business**)*, balance, account_number, interest_rate, last_fee_deducted_at, last_interest_credited_at |
-| `transactions` | id, txn_number *(unique numeric receipt ID)*, from_account_id, to_account_id, amount, type, **direction** *(debit \| credit)*, status, description, created_at |
-| `scheduled_payments` | id, account_id, biller_code, amount, frequency, next_run_date, status |
+| `transactions` | id, txn_number *(unique numeric receipt ID)*, from_account_id, to_account_id, saved_biller_id, amount, type, **direction** *(debit \| credit)*, status, description, created_at |
+| `scheduled_payments` | id, user_id, account_id, saved_biller_id, biller_code, amount, frequency, next_run_date, status, description, last_failed_at |
 | `loans` | id, user_id, loan_type, amount_requested, duration_months, status, applied_at |
-| `otp_tokens` | id, user_id, otp_code, expires_at, is_used |
+| `otp_tokens` | id, user_id, otp_code, purpose, expires_at, is_used, attempt_count |
 | `user_billers` | id, user_id (FK), biller_code (WAF/EFL), account_reference, nickname; unique on (user_id, biller_code, account_reference) |
-| **`fee_configurations`** *(A3)* | id, account_type, fee_amount, threshold, free_allowance_count, effective_from, effective_to, set_by, notes |
+| `fee_configurations` *(A3)* | id, account_type, fee_amount, threshold, free_allowance_count, effective_from, effective_to, set_by, notes |
+| `interest_rate_history` | id, rate, effective_from, set_by, notes |
+| `notification_configs` *(A3)* | id, **user_id** (FK), event_name, enabled; unique on (user_id, event_name) — per-user notification preferences |
+| `notifications` *(A3)* | id, user_id (FK), title, message, event_type, is_read, created_at |
+| `audit_logs` *(A3)* | id, action, user_id *(nullable FK)*, status, duration_ms, details, created_at |
+| `chat_sessions` *(A3)* | id, user_id (FK), status, title, resolved, satisfaction_rating, created_at |
+| `chat_messages` *(A3)* | id, session_id (FK), sender *(user \| bot)*, message, created_at |
+| `knowledge_base` *(A3)* | id, title, content, source, chunk_index, embedding *(vector)*, created_at |
 
 ### 6. External Services
 | Service | Purpose | Dev Approach |
@@ -131,6 +149,7 @@ erDiagram
         VARCHAR tin UK
         BOOLEAN is_resident
         BOOLEAN is_admin
+        ENUM user_type
         TIMESTAMP created_at
         TIMESTAMP updated_at
     }
@@ -215,23 +234,175 @@ erDiagram
         VARCHAR notes
     }
 
+    notification_configs {
+        UUID id PK
+        UUID user_id FK
+        ENUM event_name
+        BOOLEAN enabled
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
+
+    audit_logs {
+        UUID id PK
+        VARCHAR action
+        UUID user_id
+        ENUM status
+        INTEGER duration_ms
+        TEXT details
+        TIMESTAMP created_at
+    }
+
+    notifications {
+        UUID id PK
+        UUID user_id FK
+        VARCHAR title
+        TEXT message
+        ENUM event_type
+        BOOLEAN is_read
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
+
+    chat_sessions {
+        UUID id PK
+        UUID user_id FK
+        ENUM status
+        VARCHAR title
+        BOOLEAN resolved
+        INTEGER satisfaction_rating
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
+
+    chat_messages {
+        UUID id PK
+        UUID session_id FK
+        ENUM sender
+        TEXT message
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
+
+    knowledge_base {
+        UUID id PK
+        VARCHAR title
+        TEXT content
+        VARCHAR source
+        INTEGER chunk_index
+        VECTOR embedding
+        TIMESTAMP created_at
+    }
+
     users ||--o{ accounts : "has"
     users ||--o{ otp_tokens : "has"
     users ||--o{ user_billers : "saves"
     users ||--o{ scheduled_payments : "owns"
+    users ||--o{ notification_configs : "configures"
+    users ||--o{ notifications : "receives"
+    users ||--o{ chat_sessions : "starts"
+    users |o--o{ audit_logs : "generates"
     accounts ||--o{ transactions : "sends (from)"
     accounts ||--o{ transactions : "receives (to)"
     accounts ||--o{ scheduled_payments : "funds"
     user_billers ||--o{ transactions : "billed in"
     user_billers ||--o{ scheduled_payments : "scheduled for"
     fee_configurations ||--o{ accounts : "applies fee rules to (by account_type)"
+    chat_sessions ||--o{ chat_messages : "contains"
 ```
 
 > **A3 ERD changes:**
 > - `users.is_admin` — boolean flag; admin identity stored in DB (not env var)
+> - `users.user_type` — `individual | business`; determines the type of customer registering
 > - `transactions.direction` — `debit | credit`; double-entry recording writes two rows per transfer (one debit, one credit) for accurate ledger tracking
-> - `fee_configurations` — new table (A3); stores admin-configurable fee rules per account type; `effective_from`/`effective_to` support future fee schedule changes without code changes
 > - `accounts.account_type` — now includes `business` (added A3) in addition to `simple_access` and `savings`
+> - `fee_configurations` — new table (A3); stores admin-configurable fee rules per account type; `effective_from`/`effective_to` support future fee schedule changes without code changes
+> - `notification_configs` — new table (A3); **per-user** notification preferences — one row per (user, event) pair; unique on `(user_id, event_name)`; seeded on first access with `enabled = true`; events: `loan_payment_due`, `credit_card_transaction`, `bill_payment`, `money_sent`, `money_received`
+> - `notifications` — new table (A3); in-app notification inbox; one row per notification delivered to a user; `is_read` tracks read/unread state
+> - `audit_logs` — new table (A3); records every significant action with `action`, `status`, `duration_ms`, and `details`; `user_id` is nullable (system-level events have no user)
+> - `chat_sessions` + `chat_messages` — new tables (A3); chatbot conversation history; `knowledge_base` stores embedded knowledge chunks for AI-assisted responses
+> - `knowledge_base` — standalone table (no FK relationships); stores vectorised knowledge chunks used for RAG (retrieval-augmented generation) in the chatbot
+
+---
+
+## UML Class Diagram — Account Fee Strategy Pattern
+
+The diagram below illustrates the **Strategy Pattern** used for account fee calculation in Assignment 3. Each account type has its own fee algorithm encapsulated in a concrete strategy. `FeeService` composes a map of strategies and delegates calculation at runtime based on `account_type`. This design allows fee rules to evolve (e.g., new account types, changed thresholds) without modifying the orchestration logic in `FeeService`.
+
+```mermaid
+classDiagram
+    class IAccountFeeStrategy {
+        <<interface>>
+        +calculateFee(account, lastMonthTxns, config) number
+    }
+
+    class SimpleAccessFeeStrategy {
+        +calculateFee(account, lastMonthTxns, config) number
+    }
+
+    class SavingsFeeStrategy {
+        +calculateFee(account, lastMonthTxns, config) number
+    }
+
+    class BusinessFeeStrategy {
+        +calculateFee(account, lastMonthTxns, config) number
+    }
+
+    class FeeService {
+        -strategies Map
+        +getActiveFeeConfig(accountType) Promise~FeeConfiguration~
+        +getAllFeeConfigs() Promise~FeeConfiguration[]~
+        +updateFeeConfig(...) Promise~FeeConfiguration~
+        +chargeMonthlyFees() Promise~object~
+    }
+
+    class FeeConfiguration {
+        +id string
+        +account_type AccountType
+        +fee_amount number
+        +threshold number
+        +free_allowance_count number
+        +effective_from string
+        +effective_to string
+        +set_by string
+        +notes string
+    }
+
+    class Account {
+        +id string
+        +account_type AccountType
+        +balance number
+        +account_number string
+        +last_fee_deducted_at string
+    }
+
+    class Transaction {
+        +id string
+        +from_account_id string
+        +to_account_id string
+        +amount number
+        +type string
+        +direction string
+    }
+
+    IAccountFeeStrategy <|.. SimpleAccessFeeStrategy
+    IAccountFeeStrategy <|.. SavingsFeeStrategy
+    IAccountFeeStrategy <|.. BusinessFeeStrategy
+    FeeService o-- IAccountFeeStrategy : composition
+    FeeService ..> FeeConfiguration : uses
+    FeeService ..> Account : uses
+    FeeService ..> Transaction : uses
+    IAccountFeeStrategy ..> FeeConfiguration : uses
+    IAccountFeeStrategy ..> Account : uses
+    IAccountFeeStrategy ..> Transaction : uses
+```
+
+**Key relationships:**
+- **Realization** (`<|..`): Each concrete strategy implements the `IAccountFeeStrategy` interface.
+- **Composition** (`o--`): `FeeService` holds a `Map<AccountType, IAccountFeeStrategy>` — strategies are composed into the service at class-load time.
+- **Dependency** (`..>`): Both `FeeService` and the strategies depend on `Account`, `Transaction`, and `FeeConfiguration` domain models.
+
+**Source file:** `docs/diagrams/AccountFeeStrategy-UML.puml` (PlantUML) — can be rendered to PNG/SVG via any PlantUML renderer.
 
 ---
 
@@ -290,6 +461,28 @@ erDiagram
 | GET | `/api/tax/interest/:year` | Get interest earned in a year | Yes |
 | POST | `/api/tax/generate-summary` | Generate FRCS year-end report | Admin only |
 | PUT | `/api/tax/profile/tin` | Update customer TIN | Yes |
+
+### Notifications — `/api/notifications`
+| Method | Endpoint | Description | Auth Required |
+|--------|---------|-------------|--------------|
+| GET | `/api/notifications` | Get in-app notifications for the logged-in user | Yes |
+| PUT | `/api/notifications/:id/read` | Mark a notification as read | Yes |
+| PUT | `/api/notifications/read-all` | Mark all notifications as read | Yes |
+| GET | `/api/notifications/config` | Get per-user notification preferences | Yes |
+| PUT | `/api/notifications/config` | Update per-user notification preferences | Yes |
+
+### Audit Logs — `/api/audit-logs`
+| Method | Endpoint | Description | Auth Required |
+|--------|---------|-------------|--------------|
+| GET | `/api/audit-logs` | Get audit log entries (supports pagination and filters) | Admin only |
+
+### Chat — `/api/chat`
+| Method | Endpoint | Description | Auth Required |
+|--------|---------|-------------|--------------|
+| POST | `/api/chat/sessions` | Start a new chat session | Yes |
+| GET | `/api/chat/sessions/:id/messages` | Get messages in a session | Yes |
+| POST | `/api/chat/sessions/:id/messages` | Send a message and get bot response | Yes |
+| PUT | `/api/chat/sessions/:id/close` | Close a chat session | Yes |
 
 ---
 
@@ -547,4 +740,4 @@ The Swagger server base URL is `http://localhost:3002/api`. All JSDoc path strin
 
 ---
 
-*Last updated: 25 March 2026 — Added Mobile App Wiring Guide section (Fragment → ViewModel → ApiService → RetrofitClient flow, layer responsibilities, implemented screens, navigation map, new screen checklist)*
+*Last updated: 11 May 2026 — Updated ERD and layer descriptions to reflect A3 additions: user_type on users, per-user notification_configs (with user_id FK), and 5 new tables (audit_logs, notifications, chat_sessions, chat_messages, knowledge_base); added A3 controllers (AuditLogController, ChatController, NotificationConfigController, NotificationController), services (FeeService, ChatService, NotificationConfigService), and REST API endpoint reference for Notifications, Audit Logs, and Chat*
